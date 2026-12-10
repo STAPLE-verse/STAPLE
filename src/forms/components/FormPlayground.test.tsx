@@ -96,11 +96,12 @@ vi.mock("@staple-verse/form-studio", async () => {
       }
       return { blockingDiagnostics, commitDiagnostics, attemptCommit }
     },
-    FormBuilder: ({ schema, uiSchema, onChange }) => {
+    FormBuilder: ({ schema, uiSchema, onChange, mods }) => {
       const context = ReactModule.useContext(StudioContext)
       const semanticExtension = context.extensions[0]
       return (
         <div>
+          {mods?.toolbarActions}
           <button
             type="button"
             onClick={() =>
