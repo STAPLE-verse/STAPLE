@@ -31,7 +31,7 @@ const Layout: BlitzLayout<{
           {/* Sidebar */}
           <Sidebar sidebarState={sidebarState} expanded={expanded} toggleExpand={toggleExpand} />
           {/* Main Content */}
-          <div className="flex-1 overflow-auto p-4">{children}</div>
+          <div className="layout-content flex-1 overflow-auto p-4">{children}</div>
         </div>
       </div>
       <FeedbackButton />

@@ -86,6 +86,26 @@ const FormPlaygroundContent: React.FC<FormPlaygroundContentProps> = ({
   const jsonTabIndex = formId ? 2 : 1
 
   const handleSave = () => attemptCommit(saveForm)
+  const builderTabIndex = formId ? 1 : 0
+  const saveButton = (
+    <div
+      className="tooltip tooltip-left"
+      data-tip={
+        blockingDiagnostics.length > 0
+          ? "Resolve the validation issues below before saving."
+          : undefined
+      }
+    >
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={blockingDiagnostics.length > 0}
+        onClick={handleSave}
+      >
+        Save Form
+      </button>
+    </div>
+  )
 
   return (
     <Tab.Group
@@ -140,26 +160,9 @@ const FormPlaygroundContent: React.FC<FormPlaygroundContentProps> = ({
         )}
       </Tab.List>
 
-      {!infoOnly && (
-        <div className="w-full flex justify-end mb-4">
-          <div
-            className="tooltip tooltip-left"
-            data-tip={
-              blockingDiagnostics.length > 0
-                ? "Resolve the validation issues below before saving."
-                : undefined
-            }
-          >
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={blockingDiagnostics.length > 0}
-              onClick={handleSave}
-            >
-              Save Form
-            </button>
-          </div>
-        </div>
+      {/* The Visual Builder shows Save in its toolbar instead */}
+      {!infoOnly && selectedIndex !== builderTabIndex && (
+        <div className="w-full flex justify-end mb-4">{saveButton}</div>
       )}
 
       {!infoOnly && commitDiagnostics.length > 0 && (
@@ -230,7 +233,7 @@ const FormPlaygroundContent: React.FC<FormPlaygroundContentProps> = ({
                   setSchema(JSON.parse(schema))
                   setUiSchema(JSON.parse(uiSchema))
                 }}
-                mods={{ itemSource }}
+                mods={{ itemSource, toolbarActions: saveButton }}
               />
             </Tab.Panel>
 
