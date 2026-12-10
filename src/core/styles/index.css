@@ -252,3 +252,11 @@ input:focus {
   height: 1.25rem;
   margin: 0;
 }
+
+/* Form Studio's toolbar is sticky. The content area's overflow would stop it from
+   following page scroll, and its top has to clear the sticky navbar. */
+.layout-content:has(.formBuilder) {
+  overflow: visible;
+  min-width: 0;
+  --form-studio-toolbar-top: 4rem;
+}
