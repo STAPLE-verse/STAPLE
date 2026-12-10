@@ -63,6 +63,7 @@ export async function fetchAndGroupNotifications() {
 
   const notifications = await getNotifications({
     where: {
+      source: "STAPLE", // MARKER shares this table and emails its own
       createdAt: {
         gte: last24Hours,
       },
