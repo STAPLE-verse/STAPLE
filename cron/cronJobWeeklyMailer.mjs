@@ -2,8 +2,8 @@ import dotenv from "dotenv"
 dotenv.config({ path: "../.env.local" })
 import moment from "moment"
 import { PrismaClient, EmailFrequency } from "@prisma/client"
-import fetch from "node-fetch"
 import { resolver } from "@blitzjs/rpc"
+import { sendEmail } from "./sendEmail.mjs"
 
 const db = new PrismaClient() // Create Prisma client instance
 
@@ -167,34 +167,9 @@ export async function fetchAndGroupOverdueTasks() {
   }, {})
 }
 
-// Function to introduce a delay (in milliseconds)
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-const maxEmailsPerMinute = 100 // Max number of emails to send per minute
-let emailCount = 0 // Keep track of the number of emails sent
-let startTime = Date.now() // Track the time when email sending starts
-
-// Function to check if the rate limit is exceeded
-const checkRateLimit = async () => {
-  // Check if we have sent maxEmailsPerMinute emails
-  if (emailCount >= maxEmailsPerMinute) {
-    const elapsedTime = Date.now() - startTime // Get time elapsed in milliseconds
-    const timeLeft = 60000 - elapsedTime // Calculate remaining time for the current minute
-
-    if (timeLeft > 0) {
-      console.log(`Rate limit reached. Waiting for ${timeLeft / 1000}s...`)
-      // Wait for the remaining time before sending the next batch of emails
-      await delay(timeLeft)
-    } else {
-      // If a minute has passed, reset the counter and start time
-      emailCount = 0
-      startTime = Date.now()
-    }
-  }
-}
 // Function to send grouped notifications (weekly), respecting user email preferences
 export async function sendGroupedNotifications(groupedNotifications, groupedOverdues) {
-  const delayTime = 500 // Delay time between each email in milliseconds
+  let failed = 0
 
   const allEmails = new Set([
     ...Object.keys(groupedNotifications || {}),
@@ -243,26 +218,30 @@ export async function sendGroupedNotifications(groupedNotifications, groupedOver
     }
 
     // Build project updates section
-    const notificationContent = willHaveProjectSection
+    const notificationContent = !wantsProjectWeekly
+      ? "<p>You are not subscribed to weekly project update emails.</p>"
+      : hasProjectData
       ? Object.entries(projects)
           .map(([projectName, messages]) => {
             const projectHeader = `<h4>Project: ${projectName}</h4>`
             const messagesList = messages.map((message) => `<li>${message}</li>`).join("")
             return projectHeader + `<ul>${messagesList}</ul>`
           })
-          .join("") || "<p>No new updates in the last week.</p>"
-      : "<p>You are not subscribed to weekly project update emails.</p>"
+          .join("")
+      : "<p>No new updates in the last week.</p>"
 
     // Build overdue tasks section
-    const overdueContent = willHaveOverdueSection
+    const overdueContent = !wantsOverdueWeekly
+      ? "<p>You are not subscribed to weekly overdue task emails.</p>"
+      : hasOverdueData
       ? Object.entries(overdueProjects)
           .map(([projectName, rows]) => {
             const projectHeader = `<h4>Project: ${projectName}</h4>`
             const items = rows.map((row) => `<li>${row}</li>`).join("")
             return projectHeader + `<ul>${items}</ul>`
           })
-          .join("") || "<p>No overdue tasks 🎉</p>"
-      : "<p>You are not subscribed to weekly overdue task emails.</p>"
+          .join("")
+      : "<p>No overdue tasks 🎉</p>"
 
     const emailContent = createWeeklyNotification(email, notificationContent, overdueContent)
 
@@ -270,41 +249,17 @@ export async function sendGroupedNotifications(groupedNotifications, groupedOver
       `[Mailer] Prepared weekly email for ${email}: hasOverdues=${willHaveOverdueSection}, hasUpdates=${willHaveProjectSection}`
     )
 
-    // Check rate limit before sending email
-    await checkRateLimit()
-
-    // Send email
     try {
-      const response = await fetch("https://app.staplescience.com/api/send-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(emailContent),
-      })
-
-      const respText = await response.text().catch(() => "<no body>")
-      if (!response.ok) {
-        console.error(
-          `Failed to send email to ${email}: ${response.status} ${response.statusText} — ${respText}`
-        )
-      } else {
-        console.log(
-          `Email sent successfully to ${email}: ${response.status} — ${respText.substring(
-            0,
-            120
-          )}...`
-        )
-      }
-
-      emailCount++ // Increment the email count after sending each email
-
-      // Add delay between emails to avoid too many requests in a short time
-      await delay(delayTime)
+      await sendEmail(emailContent)
+      console.log(`[Mailer] Sent ${email}`)
     } catch (error) {
-      console.error(`Error sending email to ${email}:`, error)
+      failed++
+      console.error(`[Mailer] Failed to send email to ${email}:`, error.message)
     }
   }
 
-  console.log(`[Mailer] Processed ${allEmails.size} recipients.`)
+  console.log(`[Mailer] Processed ${allEmails.size} recipients, ${failed} failed.`)
+  if (failed > 0) process.exitCode = 1
 }
 
 // Function to fetch and send weekly notifications
@@ -317,6 +272,7 @@ async function sendWeeklyNotifications() {
     await sendGroupedNotifications(groupedNotifications, groupedOverdues)
   } catch (error) {
     console.error("Error in sendWeeklyNotifications:", error)
+    process.exitCode = 1
   }
 }
 
