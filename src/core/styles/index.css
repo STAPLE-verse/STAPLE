@@ -235,7 +235,8 @@ input:focus {
   text-align: left;
 }
 
-.formBuilder [data-test="checkbox"] > label.label {
+/* Form Studio's dialogs render outside .formBuilder, so match .modal too. */
+:is(.formBuilder, .modal) [data-test="checkbox"] > label.label {
   display: flex !important;
   flex-direction: row !important;
   align-items: center;
@@ -244,7 +245,7 @@ input:focus {
   padding: 0.25rem;
 }
 
-.formBuilder [data-test="checkbox"] input.checkbox {
+:is(.formBuilder, .modal) [data-test="checkbox"] input.checkbox {
   display: block;
   flex: none;
   align-self: center;
@@ -259,4 +260,10 @@ input:focus {
   overflow: visible;
   min-width: 0;
   --form-studio-toolbar-top: 4rem;
+}
+
+/* The global .tooltip z-index above would draw the builder's help icons over its
+   dialogs, toolbar and the navbar. */
+.formBuilder .tooltip {
+  z-index: 10;
 }
