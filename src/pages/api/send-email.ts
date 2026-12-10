@@ -18,7 +18,12 @@ export default api(async (req, res, ctx) => {
   }
 
   try {
-    await ResendMsg(req.body)
+    // ResendMsg reports failures in its return value rather than throwing
+    const result = await ResendMsg(req.body)
+    if (result?.success === false) {
+      console.error("send-email failed:", result.error)
+      return res.status(500).json({ error: "Failed to send email" })
+    }
     res.status(200).json({ message: "Email sent successfully" })
   } catch (error) {
     res.status(500).json({ error: "Failed to send email" })
