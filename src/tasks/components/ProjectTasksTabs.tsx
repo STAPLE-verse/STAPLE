@@ -16,6 +16,7 @@ import classNames from "classnames"
 import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
 import { FilterToggle, OnlyMyTasksToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
 import { useCurrentUser } from "src/users/hooks/useCurrentUser"
+import { useRememberedSwitch } from "../hooks/useRememberedSwitch"
 import getMyAssignedTaskIds from "../queries/getMyAssignedTaskIds"
 import { isTaskInView, projectTaskWhere } from "../utils/projectTaskView"
 
@@ -25,13 +26,14 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   const [createColumn] = useMutation(createColumnMutation)
   // One set of switches for both the board and the table
   const { hideDone, setHideDone, doneTaskIds } = useHideDoneTasks()
-  const [onlyMineChosen, setOnlyMine] = useState(false)
   const [overdueOnly, setOverdueOnly] = useState(false)
   const isManager = projectPrivilege === MemberPrivileges.PROJECT_MANAGER
+  const currentUser = useCurrentUser()
+  const [onlyMineChosen, setOnlyMine] = useRememberedSwitch(
+    `myTasks-${currentUser!.id}-${projectId}`
+  )
   // Everyone else only ever sees their own tasks
   const onlyMine = !isManager || onlyMineChosen
-
-  const currentUser = useCurrentUser()
   const [myTaskIds] = useQuery(getMyAssignedTaskIds, { projectId: projectId! })
   const view = useMemo(
     () => ({
