@@ -83,6 +83,7 @@ export const useProjectNotificationTableColumns = (
         header: "Read",
         filterFn: readStatusFilter,
         meta: {
+          align: "center",
           filterVariant: "select",
         },
       }),
@@ -104,6 +105,7 @@ export const useProjectNotificationTableColumns = (
             />
           </div>
         ),
+        meta: { align: "center" },
       }),
     ],
     [refetch, allIds]

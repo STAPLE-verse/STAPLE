@@ -43,6 +43,7 @@ export const InviteColumns = [
     enableColumnFilter: false,
     enableSorting: false,
     cell: (info) => <AcceptInvite row={info.row.original}></AcceptInvite>,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("id", {
     id: "decline",
@@ -50,5 +51,6 @@ export const InviteColumns = [
     enableColumnFilter: false,
     enableSorting: false,
     cell: (info) => <DeleteInvite row={info.row.original}></DeleteInvite>,
+    meta: { align: "center" },
   }),
 ]

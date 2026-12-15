@@ -78,6 +78,7 @@ export const useNotificationTableColumns = (refetch: () => void, data: Notificat
         ),
         filterFn: readStatusFilter,
         meta: {
+          align: "center",
           filterVariant: "select",
         },
       }),
@@ -99,6 +100,7 @@ export const useNotificationTableColumns = (refetch: () => void, data: Notificat
             />
           </div>
         ),
+        meta: { align: "center" },
       }),
     ],
     [refetch, allIds]

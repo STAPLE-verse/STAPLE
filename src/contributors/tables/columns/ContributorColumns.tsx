@@ -31,6 +31,7 @@ const commonColumns = [
         </Link>
       </div>
     ),
+    meta: { align: "center" },
   }),
 ]
 
@@ -52,6 +53,7 @@ export const ProjectManagerContributorColumns = [
         Edit Contributor
       </Link>
     ),
+    meta: { align: "center" },
   }),
 ]
 

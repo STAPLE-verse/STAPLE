@@ -368,7 +368,10 @@ const Table = <TData,>({
                   <td
                     key={cell.id}
                     className={`${classNames?.td || ""} ${
-                      cell.column.columnDef.meta?.align === "center" ? "text-center" : ""
+                      // also centres what a cell wraps itself in, whether a flex row or a block
+                      cell.column.columnDef.meta?.align === "center"
+                        ? "text-center [&>*]:mx-auto [&>*]:justify-center"
+                        : ""
                     }`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

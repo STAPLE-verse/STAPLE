@@ -174,6 +174,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },
@@ -199,6 +200,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("taskLog", {
     cell: (info) => {
@@ -210,6 +212,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     },
     header: "Responses",
     enableColumnFilter: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {
     enableColumnFilter: false,
@@ -251,5 +254,6 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     },
     header: "Comments",
     id: "chat",
+    meta: { align: "center" },
   }),
 ]
