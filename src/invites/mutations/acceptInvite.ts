@@ -213,8 +213,8 @@ export default resolver.pipe(
                 routeData: {
                   path: Routes.ShowTaskPage({ projectId: invite.projectId, taskId: t.id }).href,
                 },
-              },
-              ctx
+              }
+              // No ctx: these tasks are news to the person joining
             )
           })
         )

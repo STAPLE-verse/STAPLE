@@ -64,6 +64,7 @@ export const useRoleTaskTableColumns = (data: RoleTaskTableData[]) => {
             />
           </div>
         ),
+        meta: { align: "center" },
       }),
     ],
     [allIds]

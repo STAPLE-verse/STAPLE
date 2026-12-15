@@ -49,6 +49,7 @@ export const ProjectFormsColumns = [
         />
       </div>
     ),
+    meta: { align: "center" },
   }),
   columnHelper.accessor("percentComplete", {
     header: "Completion",
@@ -56,6 +57,7 @@ export const ProjectFormsColumns = [
     enableSorting: true,
     cell: (info) => <div>{info.getValue()}%</div>,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -65,6 +67,7 @@ export const ProjectFormsColumns = [
     enableSorting: true,
     cell: (info) => <div>{info.getValue()}%</div>,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -85,5 +88,6 @@ export const ProjectFormsColumns = [
       </Link>
     ),
     header: "Responses",
+    meta: { align: "center" },
   }),
 ]

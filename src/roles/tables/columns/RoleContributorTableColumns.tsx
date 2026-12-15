@@ -60,6 +60,7 @@ export const useRoleContributorTableColumns = (data: ContributorRoleData[]) => {
             />
           </div>
         ),
+        meta: { align: "center" },
       }),
     ],
     [allIds]

@@ -28,5 +28,6 @@ export const PmTeamColumns = [
         </Link>
       </div>
     ),
+    meta: { align: "center" },
   }),
 ]

@@ -19,13 +19,17 @@ import { useParam } from "@blitzjs/next"
 import { makeDragId } from "../utils/dragId"
 import TaskItemPreview from "./TaskItemPreview"
 import TaskContainerPreview from "./TaskContainerPreview"
-import { useEffect, useCallback } from "react"
+import { useEffect, useCallback, ReactNode } from "react"
 import { useMutation } from "@blitzjs/rpc"
 import createColumnMutation from "src/tasks/mutations/createColumn"
 
 const TaskBoard = ({
   onAddColumn,
+  isVisible = () => true,
+  toolbar,
 }: {
+  toolbar?: ReactNode
+  isVisible?: (task: { id: number; completed: boolean; deadline?: Date | null }) => boolean
   onAddColumn?: (fn: (name: string) => Promise<void>) => void
 }) => {
   // Setup
@@ -54,6 +58,10 @@ const TaskBoard = ({
     }
   }, [onAddColumn, addColumn])
 
+  // Hidden cards are left out of the drawing only. Dragging works on the full columns, so they
+  // keep their place in the saved order.
+  const visible = (items: (typeof containers)[number]["items"]) => items.filter(isVisible)
+
   // DND Handlers
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -65,6 +73,7 @@ const TaskBoard = ({
   return (
     <div className="rounded-b-box rounded-tr-box bg-base-300">
       <div className="rounded-b-box rounded-tr-box bg-base-300 p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-end gap-4">{toolbar}</div>
         <div className="grid grid-cols-3 gap-4 bg-base-300">
           <DndContext
             sensors={sensors}
@@ -85,10 +94,10 @@ const TaskBoard = ({
                 >
                   {/* @ts-ignore: suppress children error */}
                   <SortableContext
-                    items={container.items.map((item) => makeDragId("item", item.id))}
+                    items={visible(container.items).map((item) => makeDragId("item", item.id))}
                   >
                     <div className="flex items-start flex-col gap-y-4">
-                      {container.items.map((i) => (
+                      {visible(container.items).map((i) => (
                         <TaskItems
                           title={i.title}
                           id={i.id}
@@ -116,7 +125,7 @@ const TaskBoard = ({
               {activeData?.type === "container" && (
                 <TaskContainerPreview
                   title={findContainerTitle(activeData.columnId, containers)}
-                  items={findContainerItems(activeData.columnId, containers)}
+                  items={visible(findContainerItems(activeData.columnId, containers))}
                 />
               )}
             </DragOverlay>

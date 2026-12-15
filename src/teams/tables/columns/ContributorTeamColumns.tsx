@@ -31,5 +31,6 @@ export const ContributorTeamColumns = [
         </Link>
       </div>
     ),
+    meta: { align: "center" },
   }),
 ]

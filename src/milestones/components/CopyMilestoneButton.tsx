@@ -62,7 +62,7 @@ export const CopyMilestoneButton = ({ milestoneId, projectId, taskCount }: Props
           </button>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-info"
             onClick={() => void handleCopy(false)}
             disabled={isLoading}
           >

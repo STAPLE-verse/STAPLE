@@ -43,7 +43,9 @@ describe("getJsonSchema", () => {
     expect(deployedSchema.$schema).toBe("http://json-schema.org/draft-07/schema#")
     expect(deployedSchema.$id).toBe("urn:marker:fixture:local-reference")
     expect(deployedSchema.definitions).toEqual(sourceSnapshot.definitions)
-    expect(deployedSchema.properties.identifier.$ref).toBe("#/definitions/identifier")
+    expect((deployedSchema.properties?.identifier as { $ref?: string }).$ref).toBe(
+      "#/definitions/identifier"
+    )
   })
 
   test("retains the referenced minLength constraint during deployment validation", () => {
@@ -51,11 +53,11 @@ describe("getJsonSchema", () => {
     const deployedSchema = getJsonSchema(fixture.schema)
 
     expect(
-      activeValidator.rawValidation(deployedSchema, fixture.instances.valid[0].data).errors
+      activeValidator.rawValidation(deployedSchema, fixture.instances.valid[0]!.data).errors
         ?.length ?? 0
     ).toBe(0)
     expect(
-      activeValidator.rawValidation(deployedSchema, fixture.instances.invalid[0].data).errors
+      activeValidator.rawValidation(deployedSchema, fixture.instances.invalid[0]!.data).errors
         ?.length ?? 0
     ).toBeGreaterThan(0)
   })

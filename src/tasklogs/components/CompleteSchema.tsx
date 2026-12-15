@@ -15,7 +15,9 @@ const CompleteSchema = ({
   schema,
   ui,
   refetchTaskData: propRefetchTaskData,
+  label = "Edit Response",
 }: {
+  label?: string
   taskLog: any
   completedById: number
   completedAs: CompletedAsType
@@ -86,7 +88,7 @@ const CompleteSchema = ({
           schema={getJsonSchema(schema)}
           uiSchema={ui}
           metadata={assignmentMetadata}
-          label="Edit Response"
+          label={label}
           classNames="btn-info btn w-full"
           onSubmit={handleJsonFormSubmit}
           onError={handleJsonFormError}

@@ -9,6 +9,13 @@ const CompleteToggle = ({
   completedById,
   completedAs,
   refetchTaskData: propRefetchTaskData,
+  onSaved,
+}: {
+  taskLog: any
+  completedById: number
+  completedAs: CompletedAs
+  refetchTaskData?: () => Promise<void>
+  onSaved?: () => void
 }) => {
   const [updateTaskLogMutation] = useMutation(updateTaskLog)
 
@@ -36,35 +43,22 @@ const CompleteToggle = ({
 
     setIsChecked(newChecked)
     await (contextRefetchTaskData?.() ?? propRefetchTaskData?.())
+    onSaved?.()
   }
 
   const [isChecked, setIsChecked] = useState(taskLog.status === Status.COMPLETED)
 
-  // Get team name if taskLog is completed as a team
-  const teamName =
-    completedAs === CompletedAs.TEAM && taskLog.assignedTo.name
-      ? taskLog.assignedTo.name
-      : undefined
+  if (!taskLog) return <p>Loading...</p>
 
   return (
-    <div>
-      {taskLog ? (
-        <div className="flex items-center space-x-2">
-          <span>Not Completed</span>
-          <label className="flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              className="toggle toggle-success"
-              checked={isChecked}
-              onChange={handleAssignmentStatusToggle}
-            />
-            <span className="ml-2">Completed</span>
-          </label>
-        </div>
-      ) : (
-        <p>Loading...</p>
-      )}
-    </div>
+    <input
+      type="checkbox"
+      className="toggle toggle-success"
+      aria-label="Completed"
+      title={isChecked ? "Mark as not completed" : "Mark as completed"}
+      checked={isChecked}
+      onChange={handleAssignmentStatusToggle}
+    />
   )
 }
 

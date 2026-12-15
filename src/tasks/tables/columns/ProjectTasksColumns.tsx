@@ -3,11 +3,17 @@ import { createColumnHelper, FilterFn } from "@tanstack/react-table"
 import Link from "next/link"
 import { Routes } from "@blitzjs/next"
 import DateFormat from "src/core/components/DateFormat"
-import { InformationCircleIcon, ChatBubbleOvalLeftEllipsisIcon } from "@heroicons/react/24/outline"
+import {
+  CheckIcon,
+  InformationCircleIcon,
+  ChatBubbleOvalLeftEllipsisIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline"
 import { ProjectTasksData } from "../processing/processProjectTasks"
 import { Tooltip } from "react-tooltip"
 import PrimaryLink from "src/core/components/PrimaryLink"
 import { createDateTextFilter } from "src/core/utils/tableFilters"
+import { MyPartCell } from "../../components/MyPart"
 
 // Column helper
 const columnHelperProject = createColumnHelper<ProjectTasksData>()
@@ -60,6 +66,7 @@ export const ProjectTasksColumns = [
     ),
     enableColumnFilter: true,
     enableSorting: true,
+    filterFn: "equalsString",
     meta: {
       filterVariant: "select",
     },
@@ -83,10 +90,24 @@ export const ProjectTasksColumns = [
       filterVariant: "text",
     },
   }),
+  columnHelperProject.accessor("myPercent", {
+    header: "My Part",
+    enableColumnFilter: false,
+    enableSorting: true,
+    cell: (info) => {
+      const { taskId } = info.row.original.view
+      return (
+        <div key={taskId} className="flex w-full justify-center items-center">
+          <MyPartCell taskId={taskId} />
+        </div>
+      )
+    },
+    meta: { align: "center" },
+  }),
   columnHelperProject.accessor("status", {
     header: () => (
       <div className="table-header-tooltip">
-        Completed
+        Complete
         <InformationCircleIcon
           className="h-4 w-4 ml-1 text-info stroke-2"
           data-tooltip-id="task-status-tooltip-1"
@@ -98,18 +119,35 @@ export const ProjectTasksColumns = [
         />
       </div>
     ),
-    cell: (info) => <span>{info.getValue()}</span>,
+    cell: (info) => {
+      const complete = info.getValue() === "Completed"
+      const Icon = complete ? CheckIcon : XMarkIcon
+      return (
+        <div className="flex w-full justify-center" title={info.getValue()}>
+          <Icon
+            className={`h-7 w-7 stroke-2 ${complete ? "text-success" : "text-error"}`}
+            aria-label={info.getValue()}
+          />
+        </div>
+      )
+    },
     enableColumnFilter: true,
     enableSorting: true,
     filterFn: completionStatusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
+      narrowFilter: true,
+      selectOptions: [
+        { label: "Yes", value: "Completed" },
+        { label: "No", value: "Not completed" },
+      ],
     },
   }),
   columnHelperProject.accessor("percentComplete", {
     header: () => (
       <div className="table-header-tooltip">
-        Percent Complete
+        % Done
         <InformationCircleIcon
           className="h-6 w-6 ml-1 text-info stroke-2"
           data-tooltip-id="task-percent-tooltip-1"
@@ -125,13 +163,14 @@ export const ProjectTasksColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
   columnHelperProject.accessor("percentApproved", {
     header: () => (
       <div className="table-header-tooltip">
-        Percent Approved
+        % Approved
         <InformationCircleIcon
           className="h-6 w-6 ml-1 text-info stroke-2"
           data-tooltip-id="task-approved-tooltip-1"
@@ -147,6 +186,7 @@ export const ProjectTasksColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -159,7 +199,7 @@ export const ProjectTasksColumns = [
       const hasNewComments = info.row.original.newCommentsCount > 0
       const { projectId, taskId } = info.row.original.view
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           <PrimaryLink
             route={Routes.ShowTaskPage({ projectId, taskId })}
             text={
@@ -180,5 +220,6 @@ export const ProjectTasksColumns = [
         </div>
       )
     },
+    meta: { align: "center" },
   }),
 ]

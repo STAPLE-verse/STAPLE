@@ -33,7 +33,31 @@ export function ProfileForm<S extends z.ZodType<any, any>>(props: FormProps<S>) 
         />
       </CollapseCard>
 
-      <CollapseCard className="mb-4" title="Email Preferences">
+      <CollapseCard className="mb-4" title="Task Preferences">
+        <LabeledCheckboxField
+          name="hideDoneTasks"
+          label="Hide done tasks"
+          className="checkbox checkbox-primary border-2"
+          labelProps={{ className: "text-lg" }}
+        />
+        <p className="text-base italic mb-4">
+          Leaves tasks you have completed your part of out of your task lists, even if others are
+          still working on them. You can show them again from any task list.
+        </p>
+      </CollapseCard>
+
+      <CollapseCard className="mb-4" title="Notification Preferences">
+        <LabeledCheckboxField
+          name="notifyOwnActivity"
+          label="Notify me about my own activity"
+          className="checkbox checkbox-primary border-2"
+          labelProps={{ className: "text-lg" }}
+        />
+        <p className="text-base italic mb-4">
+          When off, things you do yourself (such as completing a task or commenting) are left out of
+          your notifications and notification emails. Announcements are always delivered.
+        </p>
+
         <LabelSelectField
           className="select text-primary select-bordered border-primary border-2 w-1/2 mb-4"
           name="emailProjectActivityFrequency"

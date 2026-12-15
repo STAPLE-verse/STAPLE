@@ -12,6 +12,8 @@ export type ProjectTasksData = {
   formAssigned: number
   percentComplete: number
   percentApproved: number
+  // how much of this person's own part is completed; null when none of it is theirs
+  myPercent?: number | null
   newCommentsCount: number
   view: {
     taskId: number

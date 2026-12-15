@@ -63,6 +63,7 @@ export const tasksColumns: ColumnDef<TaskWithProject>[] = [
     ),
     enableColumnFilter: false,
     enableSorting: false,
+    meta: { align: "center" },
   }),
 ]
 
@@ -118,6 +119,7 @@ export const projectColumns: ColumnDef<ProjectWithNewCommentsCount>[] = [
         </Link>
       </div>
     ),
+    meta: { align: "center" },
   }),
   projectColumnHelper.accessor("id", {
     id: "view",
@@ -134,6 +136,7 @@ export const projectColumns: ColumnDef<ProjectWithNewCommentsCount>[] = [
         <MagnifyingGlassIcon width={25} className="stroke-secondary" />
       </Link>
     ),
+    meta: { align: "center" },
   }),
 ]
 
@@ -247,5 +250,6 @@ export const projectTaskColumns: ColumnDef<TaskLogWithTask>[] = [
         <MagnifyingGlassIcon width={25} className="stroke-secondary" />
       </Link>
     ),
+    meta: { align: "center" },
   }),
 ]

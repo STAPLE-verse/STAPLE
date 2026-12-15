@@ -1,5 +1,6 @@
+import { myReadStatus } from "src/comments/utils/myReadStatus"
 import { useCurrentUser } from "src/users/hooks/useCurrentUser"
-import { usePaginatedQuery } from "@blitzjs/rpc"
+import { usePaginatedQuery, useQuery } from "@blitzjs/rpc"
 import getTasks from "src/tasks/queries/getTasks"
 import getLatestTaskLogs from "src/tasklogs/hooks/getLatestTaskLogs"
 import { processAllTasks } from "../tables/processing/processAllTasks"
@@ -7,8 +8,13 @@ import Table from "src/core/components/Table"
 import { AllTasksColumns } from "../tables/columns/AllTasksColumns"
 import { TaskLogWithTaskProjectAndComments } from "src/core/types"
 import Card from "src/core/components/Card"
+import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
+import { FilterToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
 import { useState } from "react"
-import { ColumnFiltersState, PaginationState } from "@tanstack/react-table"
+import moment from "moment"
+import getMyMemberIds from "../queries/getMyMemberIds"
+import { MyPartContext } from "./MyPart"
+import { buildMyParts } from "../utils/buildMyParts"
 
 type TaskWithLogs = TaskLogWithTaskProjectAndComments["task"] & {
   taskLogs: TaskLogWithTaskProjectAndComments[]
@@ -16,20 +22,15 @@ type TaskWithLogs = TaskLogWithTaskProjectAndComments["task"] & {
 
 export const AllTasksList = () => {
   const currentUser = useCurrentUser()
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  })
-  const [search, setSearch] = useState("")
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const { hideDone, setHideDone, hiddenTaskIds } = useHideDoneTasks()
+  const [overdueOnly, setOverdueOnly] = useState(false)
+  const [unreadOnly, setUnreadOnly] = useState(false)
 
-  const nameFilter = columnFilters.find((f) => f.id === "name")?.value as string | undefined
-  const projectNameFilter = columnFilters.find((f) => f.id === "projectName")?.value as
-    | string
-    | undefined
-
-  const [{ tasks, count }] = usePaginatedQuery(getTasks, {
+  // Every task is loaded and the table does the filtering, sorting and paging. Completion, approval
+  // and comment counts are worked out here, so a page-at-a-time query could not filter or sort them.
+  const [{ tasks }] = usePaginatedQuery(getTasks, {
     where: {
+      id: { notIn: hiddenTaskIds },
       taskLogs: {
         some: {
           assignedTo: {
@@ -39,19 +40,10 @@ export const AllTasksList = () => {
           },
         },
       },
-      ...(search
-        ? {
-            OR: [
-              { name: { contains: search, mode: "insensitive" } },
-              { project: { name: { contains: search, mode: "insensitive" } } },
-            ],
-          }
-        : {}),
-      ...(nameFilter ? { name: { contains: nameFilter, mode: "insensitive" } } : {}),
-      ...(projectNameFilter ? { project: { name: projectNameFilter } } : {}),
     },
     include: {
       project: true,
+      formVersion: true,
       taskLogs: {
         where: {
           assignedTo: {
@@ -69,6 +61,7 @@ export const AllTasksList = () => {
           comments: {
             include: {
               commentReadStatus: {
+                ...myReadStatus(currentUser?.id),
                 include: {
                   projectMember: {
                     include: {
@@ -83,8 +76,6 @@ export const AllTasksList = () => {
       },
     },
     orderBy: { id: "asc" },
-    skip: pagination.pageIndex * pagination.pageSize,
-    take: pagination.pageSize,
   })
 
   const typedTasks = tasks as TaskWithLogs[]
@@ -102,39 +93,55 @@ export const AllTasksList = () => {
   // process both sets so that comment counts use original taskLogs (first log for each person-task combo)
   const processedTasks = processAllTasks(latestLogs, taskLogs)
 
-  const pageCount = Math.max(1, Math.ceil((count ?? 0) / pagination.pageSize))
+  // What the My Part column needs, kept out of the rows so that search does not look through it
+  const [myMembers] = useQuery(getMyMemberIds, null)
+  const parts = buildMyParts(
+    latestLogs.map((log) => ({ log, task: log.task })),
+    myMembers
+  )
 
-  const handlePaginationChange = (
-    updater: PaginationState | ((state: PaginationState) => PaginationState)
-  ) => {
-    setPagination((prev) => (typeof updater === "function" ? updater(prev) : updater))
-  }
-
-  const handleGlobalFilterChange = (filter: string) => {
-    setSearch(filter)
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
-  }
-
-  const handleColumnFiltersChange = (filters: ColumnFiltersState) => {
-    setColumnFilters(filters)
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
-  }
+  // Overdue as on the dashboard: due before today, with my part still unfinished
+  const today = moment().startOf("day")
+  const shownTasks = processedTasks.filter(
+    (task) =>
+      (!overdueOnly ||
+        (task.completion < 100 && !!task.deadline && moment(task.deadline).isBefore(today))) &&
+      (!unreadOnly || task.newCommentsCount.countTotal > 0)
+  )
 
   return (
     <Card title="">
       <div className="overflow-y-auto">
-        <Table
-          columns={AllTasksColumns}
-          data={processedTasks}
-          addPagination={true}
-          manualPagination={true}
-          paginationState={pagination}
-          onPaginationChange={handlePaginationChange}
-          pageCount={pageCount}
-          pageSizeOptions={[10, 25, 50, 100]}
-          onGlobalFilterChange={handleGlobalFilterChange}
-          onColumnFiltersChange={handleColumnFiltersChange}
-        />
+        <MyPartContext.Provider value={{ parts, hideDone: hideDone || overdueOnly }}>
+          <Table
+            columns={AllTasksColumns}
+            data={shownTasks}
+            addPagination={true}
+            initialPageSize={10}
+            pageSizeOptions={[10, 25, 50, 100]}
+            toolbar={
+              <>
+                <FilterToggle
+                  label="Overdue"
+                  tooltip="Show only tasks past their due date that you have not finished"
+                  checked={overdueOnly}
+                  onChange={setOverdueOnly}
+                />
+                <FilterToggle
+                  label="Unread"
+                  tooltip="Show only tasks with comments you have not read"
+                  checked={unreadOnly}
+                  onChange={setUnreadOnly}
+                />
+                <ShowDoneTasksToggle
+                  hideDone={hideDone}
+                  onChange={setHideDone}
+                  tooltip="Include tasks where you have finished your part"
+                />
+              </>
+            }
+          />
+        </MyPartContext.Provider>
         <span className="italic">
           Note: This list only shows comment notifications for tasks that are explicitly assigned to
           you. If you are a project manager but not assigned to a task, you will not see its comment

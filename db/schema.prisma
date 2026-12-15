@@ -27,6 +27,10 @@ model User {
   projectWidget                 ProjectWidget[]
   emailProjectActivityFrequency EmailFrequency              @default(DAILY)
   emailOverdueTaskFrequency     EmailFrequency              @default(DAILY)
+  // Whether STAPLE notifies this person about things they did themselves
+  notifyOwnActivity             Boolean                     @default(true)
+  // Leave tasks this person has finished their part of out of their task lists
+  hideDoneTasks                 Boolean                     @default(false)
   // profile information
   orcid                         String?
   institution                   String?

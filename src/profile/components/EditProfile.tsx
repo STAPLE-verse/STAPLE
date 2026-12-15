@@ -35,6 +35,8 @@ export const EditProfile = () => {
     language: initialLanguageOption["id"] as string,
     gravatar: user!.gravatar,
     tooltips: user!.tooltips,
+    notifyOwnActivity: user!.notifyOwnActivity,
+    hideDoneTasks: user!.hideDoneTasks,
     emailProjectActivityFrequency: user!.emailProjectActivityFrequency,
     emailOverdueTaskFrequency: user!.emailOverdueTaskFrequency,
   }

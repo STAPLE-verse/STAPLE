@@ -81,6 +81,7 @@ export const TaskLogHistoryCompleteColumns: ColumnDef<ProcessedTaskLogHistoryMod
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -109,6 +110,7 @@ export const TaskLogHistoryCompleteColumns: ColumnDef<ProcessedTaskLogHistoryMod
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },

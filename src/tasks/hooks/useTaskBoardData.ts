@@ -28,6 +28,7 @@ export type DNDType = {
     id: number
     title: string
     completed: boolean
+    deadline?: Date | null
     newCommentsCount?: number
   }[]
 }
@@ -80,6 +81,7 @@ export default function useTaskBoardData(projectId: number) {
         id: task.id,
         title: task.name,
         completed: task.status === Status.COMPLETED,
+        deadline: task.deadline,
         newCommentsCount:
           task.taskLogs?.reduce((logTotal, log) => {
             return (

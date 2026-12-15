@@ -1,6 +1,7 @@
+import { ApprovalCell } from "src/tasklogs/components/ApprovalCell"
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
-import { TaskLogToggleModal } from "../../components/TaskLogToggleModal"
+import { TaskLogToggle } from "../../components/TaskLogToggle"
 import { ProcessedIndividualTaskLog, ProcessedTeamTaskLog } from "../processing/processTaskLogs"
 import ToggleModal from "src/core/components/ToggleModal"
 import ChatBox from "src/comments/components/ChatBox"
@@ -12,9 +13,6 @@ import {
   ChatBubbleOvalLeftEllipsisIcon,
   HandRaisedIcon,
   InformationCircleIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  ClockIcon,
 } from "@heroicons/react/24/outline"
 import TaskLogHistoryModal from "src/tasklogs/components/TaskLogHistoryModal"
 import DateFormat from "src/core/components/DateFormat"
@@ -162,25 +160,14 @@ export const TaskLogCompleteColumns: ColumnDef<
     },
   }),
   columnHelper.accessor("status", {
-    cell: (info) => {
-      const value = info.getValue()
-      const isCompleted = value === "Completed"
-      return (
-        <div className="flex">
-          {isCompleted ? (
-            <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
-          ) : (
-            <XCircleIcon className="h-6 w-6 text-error" title="Not Completed" />
-          )}
-        </div>
-      )
-    },
+    cell: (info) => <TaskLogToggle taskLog={info.row.original.taskLog} />,
     header: "Status",
     id: "status",
     enableColumnFilter: true,
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -189,24 +176,20 @@ export const TaskLogCompleteColumns: ColumnDef<
     },
   }),
   columnHelper.accessor("approved", {
-    cell: (info) => {
-      const value = info.getValue() as boolean | null
-      let icon: JSX.Element
-      if (value === true) {
-        icon = <CheckCircleIcon className="h-6 w-6 text-success" title="Approved" />
-      } else if (value === false) {
-        icon = <XCircleIcon className="h-6 w-6 text-error" title="Not approved" />
-      } else {
-        icon = <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
-      }
-      return <div className="flex">{icon}</div>
-    },
+    cell: (info) => (
+      <ApprovalCell
+        value={info.getValue() as boolean | null}
+        taskLogId={info.row.original.taskLog?.id}
+        privilege={info.row.original.privilege}
+      />
+    ),
     header: "Approved",
     id: "approved",
     enableColumnFilter: true,
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },
@@ -228,13 +211,7 @@ export const TaskLogCompleteColumns: ColumnDef<
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
-  }),
-  columnHelper.accessor("taskLog", {
-    enableColumnFilter: false,
-    enableSorting: false,
-    cell: (info) => <TaskLogToggleModal taskLog={info.getValue()} />,
-    header: "Change Status",
-    id: "updateStatus",
+    meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {
     enableColumnFilter: false,
@@ -242,7 +219,7 @@ export const TaskLogCompleteColumns: ColumnDef<
     cell: (info) => {
       const hasNewComments = (info.row.original.newCommentsCount ?? 0) > 0
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           <ToggleModal
             buttonLabel={
               <div className="relative">
@@ -276,5 +253,6 @@ export const TaskLogCompleteColumns: ColumnDef<
     },
     header: "Comments",
     id: "chat",
+    meta: { align: "center" },
   }),
 ]

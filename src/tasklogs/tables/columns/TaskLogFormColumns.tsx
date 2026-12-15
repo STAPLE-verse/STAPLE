@@ -1,3 +1,4 @@
+import { ApprovalCell } from "src/tasklogs/components/ApprovalCell"
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
 import { ProcessedIndividualTaskLog, ProcessedTeamTaskLog } from "../processing/processTaskLogs"
@@ -10,7 +11,6 @@ import { ShowTeamModal } from "src/teams/components/ShowTeamModal"
 import TooltipWrapper from "src/core/components/TooltipWrapper"
 import {
   ChatBubbleOvalLeftEllipsisIcon,
-  ClockIcon,
   HandRaisedIcon,
   InformationCircleIcon,
 } from "@heroicons/react/24/outline"
@@ -163,7 +163,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
       const value = info.getValue()
       const isCompleted = value === "Completed"
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           {isCompleted ? (
             <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
           ) : (
@@ -178,6 +178,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -186,24 +187,20 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     },
   }),
   columnHelper.accessor("approved", {
-    cell: (info) => {
-      const value = info.getValue() as boolean | null
-      let icon: JSX.Element
-      if (value === true) {
-        icon = <CheckCircleIcon className="h-6 w-6 text-success" title="Approved" />
-      } else if (value === false) {
-        icon = <XCircleIcon className="h-6 w-6 text-error" title="Not approved" />
-      } else {
-        icon = <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
-      }
-      return <div className="flex">{icon}</div>
-    },
+    cell: (info) => (
+      <ApprovalCell
+        value={info.getValue() as boolean | null}
+        taskLogId={info.row.original.taskLog?.id}
+        privilege={info.row.original.privilege}
+      />
+    ),
     header: "Approved",
     id: "approved",
     enableColumnFilter: true,
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },
@@ -227,11 +224,13 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("taskLog", {
     cell: (info) => <TaskLogSchemaModal taskLog={info.getValue()} />,
     header: "Responses",
     enableColumnFilter: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {
     enableColumnFilter: false,
@@ -239,7 +238,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     cell: (info) => {
       const hasNewComments = (info.row.original.newCommentsCount ?? 0) > 0
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           <ToggleModal
             buttonLabel={
               <div className="relative">
@@ -273,5 +272,6 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     },
     header: "Comments",
     id: "chat",
+    meta: { align: "center" },
   }),
 ]

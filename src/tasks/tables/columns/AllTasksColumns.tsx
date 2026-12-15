@@ -3,9 +3,10 @@ import { createColumnHelper } from "@tanstack/react-table"
 import Link from "next/link"
 import { Routes } from "@blitzjs/next"
 import DateFormat from "src/core/components/DateFormat"
-import { MagnifyingGlassIcon, ChatBubbleOvalLeftEllipsisIcon } from "@heroicons/react/24/outline"
+import { ChatBubbleOvalLeftEllipsisIcon } from "@heroicons/react/24/outline"
 import { AllTasksData } from "../processing/processAllTasks"
 import { createDateTextFilter } from "src/core/utils/tableFilters"
+import { MyPartCell } from "../../components/MyPart"
 
 // Column helper
 const columnHelperAll = createColumnHelper<AllTasksData>()
@@ -51,6 +52,7 @@ export const AllTasksColumns = [
       </Link>
     ),
     header: "Project",
+    filterFn: "equalsString", // one project, not every name that contains it
     meta: {
       filterVariant: "select",
     },
@@ -66,15 +68,19 @@ export const AllTasksColumns = [
     },
   }),
   columnHelperAll.accessor("completion", {
-    header: "Completion",
-    enableColumnFilter: true,
+    header: "My Part",
+    // the Done and Overdue switches do the filtering
+    enableColumnFilter: false,
     enableSorting: true,
-    cell: (info) => (
-      <div className="flex w-full justify-center items-center">{info.getValue()}%</div>
-    ),
-    meta: {
-      filterVariant: "range",
+    cell: (info) => {
+      const { taskId } = info.row.original.view
+      return (
+        <div key={taskId} className="flex w-full justify-center items-center">
+          <MyPartCell taskId={taskId} />
+        </div>
+      )
     },
+    meta: { align: "center" },
   }),
   columnHelperAll.accessor("approved", {
     header: "Approved",
@@ -84,6 +90,7 @@ export const AllTasksColumns = [
       <div className="flex w-full justify-center items-center">{info.getValue()}%</div>
     ),
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -117,22 +124,6 @@ export const AllTasksColumns = [
         </div>
       )
     },
-  }),
-  columnHelperAll.accessor("view", {
-    header: "View",
-    id: "view",
-    enableColumnFilter: false,
-    enableSorting: false,
-    cell: (info) => (
-      <Link
-        className="btn btn-ghost"
-        href={Routes.ShowTaskPage({
-          projectId: info.getValue().projectId,
-          taskId: info.getValue().taskId,
-        })}
-      >
-        <MagnifyingGlassIcon width={25} className="stroke-primary" />
-      </Link>
-    ),
+    meta: { align: "center" },
   }),
 ]
