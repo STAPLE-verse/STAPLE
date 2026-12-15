@@ -139,28 +139,19 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
                   Table
                 </Tab>
               </Tab.List>
-              <div className="flex justify-end items-start ml-auto">
-                <p className="p-2">
-                  <Link
-                    className="btn btn-primary"
-                    href={Routes.NewTaskPage({ projectId: projectId! })}
-                  >
-                    Create New Task
-                  </Link>
-                </p>
-                <p className="p-2">
-                  <CopyTaskSetButton projectId={projectId!} />
-                </p>
+              <div className="flex flex-wrap justify-end items-center gap-3 py-2 ml-auto">
+                <Link
+                  className="btn btn-primary"
+                  href={Routes.NewTaskPage({ projectId: projectId! })}
+                >
+                  Create New Task
+                </Link>
+                <CopyTaskSetButton projectId={projectId!} />
                 {selectedIndex === 0 && (
                   <>
-                    <p className="mt-2">
-                      <button
-                        className="btn btn-secondary"
-                        onClick={() => setShowAddColumnModal(true)}
-                      >
-                        Add New Column
-                      </button>
-                    </p>
+                    <button className="btn btn-info" onClick={() => setShowAddColumnModal(true)}>
+                      Add New Column
+                    </button>
                     <AddContainer
                       projectId={projectId}
                       show={showAddColumnModal}
