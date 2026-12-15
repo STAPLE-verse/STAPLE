@@ -11,5 +11,5 @@ export function useHideDoneTasks() {
 
   const hiddenTaskIds = hideDone ? doneTaskIds : []
 
-  return { hideDone, setHideDone, hiddenTaskIds }
+  return { hideDone, setHideDone, hiddenTaskIds, doneTaskIds }
 }

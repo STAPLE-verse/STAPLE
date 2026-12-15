@@ -60,6 +60,7 @@ export const ProjectTasksColumns = [
     ),
     enableColumnFilter: true,
     enableSorting: true,
+    filterFn: "equalsString",
     meta: {
       filterVariant: "select",
     },

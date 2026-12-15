@@ -51,6 +51,7 @@ export const AllTasksColumns = [
       </Link>
     ),
     header: "Project",
+    filterFn: "equalsString", // one project, not every name that contains it
     meta: {
       filterVariant: "select",
     },

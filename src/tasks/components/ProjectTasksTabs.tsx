@@ -5,27 +5,57 @@ import Link from "next/link"
 import { MemberPrivileges } from "@prisma/client"
 import { ProjectTasksList } from "src/tasks/components/ProjectTasksList"
 import createColumnMutation from "src/tasks/mutations/createColumn"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import AddContainer from "src/tasks/components/AddContainer"
 import { CopyTaskSetButton } from "src/tasks/components/CopyTaskSetButton"
-import { useMutation } from "@blitzjs/rpc"
+import { useMutation, useQuery } from "@blitzjs/rpc"
 import { InformationCircleIcon } from "@heroicons/react/24/outline"
 import { Tooltip } from "react-tooltip"
 import classNames from "classnames"
 import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
-import { ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
+import { OnlyMyTasksToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
+import { useCurrentUser } from "src/users/hooks/useCurrentUser"
+import getMyAssignedTaskIds from "../queries/getMyAssignedTaskIds"
+import { isTaskInView, projectTaskWhere } from "../utils/projectTaskView"
 
 export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0)
   const [showAddColumnModal, setShowAddColumnModal] = useState(false)
   const [createColumn] = useMutation(createColumnMutation)
-  // One switch for both the board and the table
-  const { hideDone, setHideDone, hiddenTaskIds } = useHideDoneTasks()
+  // One set of switches for both the board and the table
+  const { hideDone, setHideDone, doneTaskIds } = useHideDoneTasks()
+  const [onlyMineChosen, setOnlyMine] = useState(false)
+  const isManager = projectPrivilege === MemberPrivileges.PROJECT_MANAGER
+  // Everyone else only ever sees their own tasks
+  const onlyMine = !isManager || onlyMineChosen
+
+  const currentUser = useCurrentUser()
+  const [myTaskIds] = useQuery(getMyAssignedTaskIds, { projectId: projectId! })
+  const view = useMemo(
+    () => ({ onlyMine, hideDone, userId: currentUser!.id, myDoneTaskIds: doneTaskIds }),
+    [onlyMine, hideDone, currentUser, doneTaskIds]
+  )
+  const viewWhere = useMemo(() => projectTaskWhere(view), [view])
   const defaultAddColumn = async (name: string) => {
     await createColumn({ projectId: projectId!, name })
   }
   const [taskBoardAddColumn, setTaskBoardAddColumn] = useState<(name: string) => void>(
     () => defaultAddColumn
+  )
+
+  const toolbar = (
+    <>
+      {isManager && <OnlyMyTasksToggle onlyMine={onlyMine} onChange={setOnlyMine} />}
+      <ShowDoneTasksToggle
+        hideDone={hideDone}
+        onChange={setHideDone}
+        tooltip={
+          onlyMine
+            ? "Include tasks where you have finished your part"
+            : "Include tasks that have been marked complete"
+        }
+      />
+    </>
   )
 
   const handleAddColumn = async (name: string) => {
@@ -51,8 +81,6 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
           className="z-[1099] ourtooltips"
         />
       </h1>
-
-      <ShowDoneTasksToggle hideDone={hideDone} onChange={setHideDone} />
 
       {projectPrivilege !== MemberPrivileges.CONTRIBUTOR && (
         <Tab.Group
@@ -130,21 +158,22 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
             {projectPrivilege === MemberPrivileges.PROJECT_MANAGER && (
               <Tab.Panel unmount={false}>
                 <TaskBoard
-                  hiddenTaskIds={hiddenTaskIds}
+                  toolbar={toolbar}
+                  isVisible={(task) => isTaskInView(task, view, myTaskIds)}
                   onAddColumn={(fn) => setTaskBoardAddColumn(() => fn)}
                 />
               </Tab.Panel>
             )}
             {/* Tabpanel for table view */}
             <Tab.Panel unmount={false}>
-              <ProjectTasksList hiddenTaskIds={hiddenTaskIds} />
+              <ProjectTasksList viewWhere={viewWhere} toolbar={toolbar} />
             </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>
       )}
       {projectPrivilege === MemberPrivileges.CONTRIBUTOR && (
         <div className="mt-4">
-          <ProjectTasksList hiddenTaskIds={hiddenTaskIds} />
+          <ProjectTasksList viewWhere={viewWhere} toolbar={toolbar} />
         </div>
       )}
     </>

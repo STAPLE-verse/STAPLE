@@ -19,15 +19,17 @@ import { useParam } from "@blitzjs/next"
 import { makeDragId } from "../utils/dragId"
 import TaskItemPreview from "./TaskItemPreview"
 import TaskContainerPreview from "./TaskContainerPreview"
-import { useEffect, useCallback } from "react"
+import { useEffect, useCallback, ReactNode } from "react"
 import { useMutation } from "@blitzjs/rpc"
 import createColumnMutation from "src/tasks/mutations/createColumn"
 
 const TaskBoard = ({
   onAddColumn,
-  hiddenTaskIds = [],
+  isVisible = () => true,
+  toolbar,
 }: {
-  hiddenTaskIds?: number[]
+  toolbar?: ReactNode
+  isVisible?: (task: { id: number; completed: boolean }) => boolean
   onAddColumn?: (fn: (name: string) => Promise<void>) => void
 }) => {
   // Setup
@@ -58,9 +60,7 @@ const TaskBoard = ({
 
   // Hidden cards are left out of the drawing only. Dragging works on the full columns, so they
   // keep their place in the saved order.
-  const hidden = new Set(hiddenTaskIds)
-  const visible = (items: (typeof containers)[number]["items"]) =>
-    items.filter((item) => !hidden.has(item.id))
+  const visible = (items: (typeof containers)[number]["items"]) => items.filter(isVisible)
 
   // DND Handlers
   const sensors = useSensors(
@@ -73,6 +73,7 @@ const TaskBoard = ({
   return (
     <div className="rounded-b-box rounded-tr-box bg-base-300">
       <div className="rounded-b-box rounded-tr-box bg-base-300 p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-end gap-4">{toolbar}</div>
         <div className="grid grid-cols-3 gap-4 bg-base-300">
           <DndContext
             sensors={sensors}

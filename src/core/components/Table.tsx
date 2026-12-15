@@ -133,12 +133,14 @@ type TableProps<TData> = {
   enableFilters?: boolean
   enableGlobalSearch?: boolean
   globalSearchPlaceholder?: string
+  toolbar?: React.ReactNode // switches shown on the same row as the search box
   addPagination?: boolean
   manualPagination?: boolean
   paginationState?: PaginationState
   onPaginationChange?: OnChangeFn<PaginationState>
   pageCount?: number
   pageSizeOptions?: number[]
+  initialPageSize?: number // only when the table does its own paging
   onGlobalFilterChange?: (filter: string) => void
   onColumnFiltersChange?: (filters: ColumnFiltersState) => void
   classNames?: {
@@ -188,12 +190,14 @@ const Table = <TData,>({
   enableFilters = true,
   enableGlobalSearch = true,
   globalSearchPlaceholder = "Search...",
+  toolbar,
   addPagination = false,
   manualPagination = false,
   paginationState,
   onPaginationChange,
   pageCount: controlledPageCount,
   pageSizeOptions = [5, 10, 20, 30, 40, 50],
+  initialPageSize = 5,
   onGlobalFilterChange,
   onColumnFiltersChange,
 }: TableProps<TData>) => {
@@ -202,7 +206,7 @@ const Table = <TData,>({
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [internalPagination, setInternalPagination] = React.useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 5,
+    pageSize: initialPageSize,
   })
 
   const resolvedPaginationState = manualPagination
@@ -286,7 +290,12 @@ const Table = <TData,>({
   return (
     <>
       {enableGlobalSearch && (
-        <div className={`mb-2 mt-2 mr-2 flex justify-end ${classNames?.searchContainer || ""}`}>
+        <div
+          className={`mb-2 mt-2 mr-2 flex flex-wrap items-center justify-end gap-4 ${
+            classNames?.searchContainer || ""
+          }`}
+        >
+          {toolbar}
           <input
             type="text"
             value={globalFilter ?? ""}
