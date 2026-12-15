@@ -320,15 +320,13 @@ const Table = <TData,>({
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <th key={header.id} className={classNames?.th}>
+                <th key={header.id} className={`align-top ${classNames?.th || ""}`}>
                   {header.isPlaceholder ? null : (
                     <>
                       <div
-                        className={
-                          header.column.getCanSort()
-                            ? "cursor-pointer select-none flex flex-row gap-2"
-                            : "flex flex-row gap-2"
-                        }
+                        className={`flex flex-row gap-2 ${
+                          header.column.columnDef.meta?.align === "center" ? "justify-center" : ""
+                        } ${header.column.getCanSort() ? "cursor-pointer select-none" : ""}`}
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -341,7 +339,11 @@ const Table = <TData,>({
                         ) : null}
                       </div>
                       {header.column.getCanFilter() ? (
-                        <div>
+                        <div
+                          className={`mt-1 flex ${
+                            header.column.columnDef.meta?.align === "center" ? "justify-center" : ""
+                          }`}
+                        >
                           <Filter column={header.column} />
                         </div>
                       ) : null}
@@ -363,7 +365,12 @@ const Table = <TData,>({
             table.getRowModel().rows.map((row) => (
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className={classNames?.td}>
+                  <td
+                    key={cell.id}
+                    className={`${classNames?.td || ""} ${
+                      cell.column.columnDef.meta?.align === "center" ? "text-center" : ""
+                    }`}
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

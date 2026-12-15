@@ -80,6 +80,7 @@ export const AllTasksColumns = [
         </div>
       )
     },
+    meta: { align: "center" },
   }),
   columnHelperAll.accessor("approved", {
     header: "Approved",
@@ -89,6 +90,7 @@ export const AllTasksColumns = [
       <div className="flex w-full justify-center items-center">{info.getValue()}%</div>
     ),
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -122,5 +124,6 @@ export const AllTasksColumns = [
         </div>
       )
     },
+    meta: { align: "center" },
   }),
 ]

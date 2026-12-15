@@ -35,7 +35,7 @@ function Filter({ column }: { column: Column<any, unknown> }) {
     " input text-primary input-primary input-bordered border-2 bg-base-300 rounded input-sm focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
   const sharedSelectStyles =
     width +
-    " select text-primary select-primary select-bordered border-2 bg-base-300 rounded select-sm mt-2 focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
+    " select text-primary select-primary select-bordered border-2 bg-base-300 rounded select-sm focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
 
   return filterVariant === "range" ? (
     <div>

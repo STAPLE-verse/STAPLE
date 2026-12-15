@@ -102,6 +102,7 @@ export const ProjectTasksColumns = [
         </div>
       )
     },
+    meta: { align: "center" },
   }),
   columnHelperProject.accessor("status", {
     header: () => (
@@ -134,6 +135,7 @@ export const ProjectTasksColumns = [
     enableSorting: true,
     filterFn: completionStatusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       narrowFilter: true,
       selectOptions: [
@@ -161,6 +163,7 @@ export const ProjectTasksColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -183,6 +186,7 @@ export const ProjectTasksColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -195,7 +199,7 @@ export const ProjectTasksColumns = [
       const hasNewComments = info.row.original.newCommentsCount > 0
       const { projectId, taskId } = info.row.original.view
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           <PrimaryLink
             route={Routes.ShowTaskPage({ projectId, taskId })}
             text={
@@ -216,5 +220,6 @@ export const ProjectTasksColumns = [
         </div>
       )
     },
+    meta: { align: "center" },
   }),
 ]
