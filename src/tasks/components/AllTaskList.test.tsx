@@ -2,11 +2,26 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 const usePaginatedQuery = vi.fn()
+const updateTaskLog = vi.fn()
 vi.mock("@blitzjs/rpc", () => ({
   usePaginatedQuery: (...args: unknown[]) => usePaginatedQuery(...args),
+  useQuery: () => [[{ id: 9, projectId: 1 }]],
+  useMutation: () => [updateTaskLog, { isLoading: false }],
+  invalidateQuery: vi.fn(),
 }))
 vi.mock("@blitzjs/next", () => ({ Routes: new Proxy({}, { get: () => () => "/" }) }))
 vi.mock("src/tasks/queries/getTasks", () => ({ default: {} }))
+vi.mock("../queries/getTasks", () => ({ default: {} }))
+vi.mock("../queries/getMyDoneTaskIds", () => ({ default: {} }))
+vi.mock("../queries/getMyMemberIds", () => ({ default: {} }))
+vi.mock("src/tasklogs/mutations/updateTaskLog", () => ({ default: {} }))
+vi.mock("src/tasklogs/components/CompleteSchema", () => ({
+  default: () => <button>Fill form</button>,
+}))
+vi.mock("db", () => ({
+  Status: { COMPLETED: "COMPLETED", NOT_COMPLETED: "NOT_COMPLETED" },
+  CompletedAs: { TEAM: "TEAM", INDIVIDUAL: "INDIVIDUAL" },
+}))
 vi.mock("src/users/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ id: 1 }) }))
 vi.mock("../hooks/useHideDoneTasks", () => ({
   useHideDoneTasks: () => ({ hideDone: false, setHideDone: vi.fn(), hiddenTaskIds: [] }),
@@ -32,6 +47,7 @@ const tasks = Array.from({ length: 25 }, (_, index) => {
         assignedToId: 1,
         createdAt: new Date(2026, 0, 1),
         status: id === 25 ? "COMPLETED" : "NOT_COMPLETED",
+        approved: id === 25 ? true : null,
         comments: id === 23 ? [{ commentReadStatus: [{ read: false }] }] : [],
       },
     ],
@@ -50,8 +66,8 @@ describe("all tasks table", () => {
     expect(screen.queryByText("Task number 25")).toBeNull()
 
     // filter on a calculated column to reach a task from the last page
-    const completionMin = screen.getAllByPlaceholderText(/^Min/)[0]!
-    fireEvent.change(completionMin, { target: { value: "100" } })
+    const approvedMin = screen.getAllByPlaceholderText(/^Min/)[0]!
+    fireEvent.change(approvedMin, { target: { value: "100" } })
 
     await waitFor(() => expect(screen.getByText("Task number 25")).toBeTruthy(), { timeout: 2000 })
     expect(screen.queryByText("Task number 1")).toBeNull()
@@ -75,5 +91,19 @@ describe("all tasks table", () => {
 
     expect(screen.getByText(name)).toBeTruthy()
     expect(screen.queryByText("Task number 1")).toBeNull()
+  })
+
+  test("the My Part switch marks my assignment completed", () => {
+    usePaginatedQuery.mockReturnValue([{ tasks }])
+    render(<AllTasksList />)
+
+    fireEvent.click(screen.getByLabelText("My part of Task number 1"))
+
+    expect(updateTaskLog).toHaveBeenCalledWith({
+      id: 1,
+      status: "COMPLETED",
+      completedById: 9,
+      completedAs: "INDIVIDUAL",
+    })
   })
 })

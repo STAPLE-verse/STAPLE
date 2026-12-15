@@ -6,6 +6,7 @@ import DateFormat from "src/core/components/DateFormat"
 import { ChatBubbleOvalLeftEllipsisIcon } from "@heroicons/react/24/outline"
 import { AllTasksData } from "../processing/processAllTasks"
 import { createDateTextFilter } from "src/core/utils/tableFilters"
+import { MyPartCell } from "../../components/MyPart"
 
 // Column helper
 const columnHelperAll = createColumnHelper<AllTasksData>()
@@ -67,14 +68,17 @@ export const AllTasksColumns = [
     },
   }),
   columnHelperAll.accessor("completion", {
-    header: "Completion",
-    enableColumnFilter: true,
+    header: "My Part",
+    // the Done and Overdue switches do the filtering
+    enableColumnFilter: false,
     enableSorting: true,
-    cell: (info) => (
-      <div className="flex w-full justify-center items-center">{info.getValue()}%</div>
-    ),
-    meta: {
-      filterVariant: "range",
+    cell: (info) => {
+      const { taskId } = info.row.original.view
+      return (
+        <div key={taskId} className="flex w-full justify-center items-center">
+          <MyPartCell taskId={taskId} />
+        </div>
+      )
     },
   }),
   columnHelperAll.accessor("approved", {
