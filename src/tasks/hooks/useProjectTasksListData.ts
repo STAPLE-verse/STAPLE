@@ -12,7 +12,8 @@ export default function useProjectTasksListData(
   projectId: number | undefined,
   pagination: PaginationState,
   search: string = "",
-  columnFilters: ColumnFiltersState = []
+  columnFilters: ColumnFiltersState = [],
+  hiddenWhere: { id?: { notIn: number[] } } = {}
 ) {
   const currentUser = useCurrentUser()
   const { privilege } = useMemberPrivileges()
@@ -130,10 +131,11 @@ export default function useProjectTasksListData(
 
     return {
       ...base,
+      where: { ...base.where, ...hiddenWhere },
       skip: pagination.pageIndex * pagination.pageSize,
       take: pagination.pageSize,
     }
-  }, [queryParams, pagination])
+  }, [queryParams, pagination, hiddenWhere])
 
   const [{ tasks: fetchedTasks = [], count }, { refetch }] = usePaginatedQuery(getTasks, queryInput)
 

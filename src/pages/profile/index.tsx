@@ -60,6 +60,22 @@ const ProfilePage = () => {
                 {currentUser.language || <span className="italic">No language selected</span>}
               </div>
               <div>
+                <span className="font-semibold">Hide Done Tasks:</span>{" "}
+                {currentUser.hideDoneTasks ? (
+                  <span className="text-success">On</span>
+                ) : (
+                  <span className="text-error">Off</span>
+                )}
+              </div>
+              <div>
+                <span className="font-semibold">Notifications About My Activity:</span>{" "}
+                {currentUser.notifyOwnActivity ? (
+                  <span className="text-success">On</span>
+                ) : (
+                  <span className="text-error">Off</span>
+                )}
+              </div>
+              <div>
                 <span className="font-semibold">Project Activity Emails:</span>{" "}
                 {currentUser.emailProjectActivityFrequency.charAt(0) +
                   currentUser.emailProjectActivityFrequency.slice(1).toLowerCase()}

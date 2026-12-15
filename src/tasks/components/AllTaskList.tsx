@@ -7,6 +7,8 @@ import Table from "src/core/components/Table"
 import { AllTasksColumns } from "../tables/columns/AllTasksColumns"
 import { TaskLogWithTaskProjectAndComments } from "src/core/types"
 import Card from "src/core/components/Card"
+import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
+import { ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
 import { useState } from "react"
 import { ColumnFiltersState, PaginationState } from "@tanstack/react-table"
 
@@ -28,8 +30,11 @@ export const AllTasksList = () => {
     | string
     | undefined
 
+  const { hideDone, setHideDone, hiddenWhere } = useHideDoneTasks()
+
   const [{ tasks, count }] = usePaginatedQuery(getTasks, {
     where: {
+      ...hiddenWhere,
       taskLogs: {
         some: {
           assignedTo: {
@@ -120,9 +125,15 @@ export const AllTasksList = () => {
     setPagination((prev) => ({ ...prev, pageIndex: 0 }))
   }
 
+  const handleHideDoneChange = (hide: boolean) => {
+    setHideDone(hide)
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+  }
+
   return (
     <Card title="">
       <div className="overflow-y-auto">
+        <ShowDoneTasksToggle hideDone={hideDone} onChange={handleHideDoneChange} />
         <Table
           columns={AllTasksColumns}
           data={processedTasks}
