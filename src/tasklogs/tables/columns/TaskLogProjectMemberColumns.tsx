@@ -1,3 +1,4 @@
+import { ApprovalCell } from "src/tasklogs/components/ApprovalCell"
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
 import { ProcessedIndividualTaskLog } from "../processing/processTaskLogs"
@@ -128,10 +129,14 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
   }),
   columnHelper.accessor("status", {
     cell: (info) => {
-      const value = info.getValue()
-      const isCompleted = value === "Completed"
+      // tasks without a form are completed right here
+      const { schema, taskLog, refetchTaskData } = info.row.original
+      if (!schema) {
+        return <TaskLogToggle taskLog={taskLog} refetchTaskData={refetchTaskData} />
+      }
+      const isCompleted = info.getValue() === "Completed"
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           {isCompleted ? (
             <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
           ) : (
@@ -146,6 +151,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -154,20 +160,14 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     },
   }),
   columnHelper.accessor("approved", {
-    cell: (info) => {
-      const value = info.getValue() as boolean | null
-      return (
-        <div className="flex">
-          {value === true ? (
-            <CheckCircleIcon className="h-6 w-6 text-success" title="Approved" />
-          ) : value === false ? (
-            <XCircleIcon className="h-6 w-6 text-error" title="Not Approved" />
-          ) : (
-            <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
-          )}
-        </div>
-      )
-    },
+    cell: (info) => (
+      <ApprovalCell
+        value={info.getValue() as boolean | null}
+        taskLogId={info.row.original.taskLog?.id}
+        privilege={info.row.original.privilege}
+        refetchTaskData={info.row.original.refetchTaskData}
+      />
+    ),
     header: "Approved",
     id: "approved",
     enableColumnFilter: true,
@@ -206,9 +206,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
       const taskLog = info.getValue()
       return schema ? (
         <TaskLogSchemaModal taskLog={taskLog} refetchTaskData={refetchTaskData} />
-      ) : (
-        <TaskLogToggle taskLog={taskLog} refetchTaskData={refetchTaskData} />
-      )
+      ) : null
     },
     header: "Responses",
     enableColumnFilter: false,

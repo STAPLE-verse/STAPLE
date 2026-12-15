@@ -1,3 +1,4 @@
+import { ApprovalCell } from "src/tasklogs/components/ApprovalCell"
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
 import { TaskLogToggle } from "../../components/TaskLogToggle"
@@ -12,9 +13,6 @@ import {
   ChatBubbleOvalLeftEllipsisIcon,
   HandRaisedIcon,
   InformationCircleIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  ClockIcon,
 } from "@heroicons/react/24/outline"
 import TaskLogHistoryModal from "src/tasklogs/components/TaskLogHistoryModal"
 import DateFormat from "src/core/components/DateFormat"
@@ -162,19 +160,7 @@ export const TaskLogCompleteColumns: ColumnDef<
     },
   }),
   columnHelper.accessor("status", {
-    cell: (info) => {
-      const value = info.getValue()
-      const isCompleted = value === "Completed"
-      return (
-        <div className="flex justify-center">
-          {isCompleted ? (
-            <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
-          ) : (
-            <XCircleIcon className="h-6 w-6 text-error" title="Not Completed" />
-          )}
-        </div>
-      )
-    },
+    cell: (info) => <TaskLogToggle taskLog={info.row.original.taskLog} />,
     header: "Status",
     id: "status",
     enableColumnFilter: true,
@@ -190,18 +176,13 @@ export const TaskLogCompleteColumns: ColumnDef<
     },
   }),
   columnHelper.accessor("approved", {
-    cell: (info) => {
-      const value = info.getValue() as boolean | null
-      let icon: JSX.Element
-      if (value === true) {
-        icon = <CheckCircleIcon className="h-6 w-6 text-success" title="Approved" />
-      } else if (value === false) {
-        icon = <XCircleIcon className="h-6 w-6 text-error" title="Not approved" />
-      } else {
-        icon = <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
-      }
-      return <div className="flex justify-center">{icon}</div>
-    },
+    cell: (info) => (
+      <ApprovalCell
+        value={info.getValue() as boolean | null}
+        taskLogId={info.row.original.taskLog?.id}
+        privilege={info.row.original.privilege}
+      />
+    ),
     header: "Approved",
     id: "approved",
     enableColumnFilter: true,
@@ -230,14 +211,6 @@ export const TaskLogCompleteColumns: ColumnDef<
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
-    meta: { align: "center" },
-  }),
-  columnHelper.accessor("taskLog", {
-    enableColumnFilter: false,
-    enableSorting: false,
-    cell: (info) => <TaskLogToggle taskLog={info.getValue()} />,
-    header: "Change Status",
-    id: "updateStatus",
     meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {

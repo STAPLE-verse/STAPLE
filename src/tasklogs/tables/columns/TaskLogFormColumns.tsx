@@ -1,3 +1,4 @@
+import { ApprovalCell } from "src/tasklogs/components/ApprovalCell"
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
 import { ProcessedIndividualTaskLog, ProcessedTeamTaskLog } from "../processing/processTaskLogs"
@@ -10,7 +11,6 @@ import { ShowTeamModal } from "src/teams/components/ShowTeamModal"
 import TooltipWrapper from "src/core/components/TooltipWrapper"
 import {
   ChatBubbleOvalLeftEllipsisIcon,
-  ClockIcon,
   HandRaisedIcon,
   InformationCircleIcon,
 } from "@heroicons/react/24/outline"
@@ -187,18 +187,13 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     },
   }),
   columnHelper.accessor("approved", {
-    cell: (info) => {
-      const value = info.getValue() as boolean | null
-      let icon: JSX.Element
-      if (value === true) {
-        icon = <CheckCircleIcon className="h-6 w-6 text-success" title="Approved" />
-      } else if (value === false) {
-        icon = <XCircleIcon className="h-6 w-6 text-error" title="Not approved" />
-      } else {
-        icon = <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
-      }
-      return <div className="flex justify-center">{icon}</div>
-    },
+    cell: (info) => (
+      <ApprovalCell
+        value={info.getValue() as boolean | null}
+        taskLogId={info.row.original.taskLog?.id}
+        privilege={info.row.original.privilege}
+      />
+    ),
     header: "Approved",
     id: "approved",
     enableColumnFilter: true,
