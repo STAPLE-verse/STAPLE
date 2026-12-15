@@ -41,7 +41,7 @@ export const ShowDoneTasksToggle = ({
 }) => (
   <FilterToggle
     label="Done"
-    tooltip={tooltip}
+    tooltip={`${tooltip}. Changes this page only; your profile sets the app default.`}
     checked={!hideDone}
     onChange={(showDone) => onChange(!showDone)}
   />

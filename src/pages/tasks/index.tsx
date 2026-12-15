@@ -17,7 +17,7 @@ const AllTasksPage = () => {
           />
           <Tooltip
             id="tasks-overview"
-            content="This page shows all tasks for all projects. Use the search options to filter for specific tasks or click the magnifying glass to go directly to the task page. The completion percentage indicates how many of the sub-tasks are completed."
+            content="This page shows all tasks for all projects. Use the search options to filter for specific tasks or click a task's name to go directly to the task page. The completion percentage indicates how many of the sub-tasks are completed."
             className="z-[1099] ourtooltips"
           />
         </h1>

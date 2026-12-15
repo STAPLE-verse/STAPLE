@@ -3,7 +3,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import Link from "next/link"
 import { Routes } from "@blitzjs/next"
 import DateFormat from "src/core/components/DateFormat"
-import { MagnifyingGlassIcon, ChatBubbleOvalLeftEllipsisIcon } from "@heroicons/react/24/outline"
+import { ChatBubbleOvalLeftEllipsisIcon } from "@heroicons/react/24/outline"
 import { AllTasksData } from "../processing/processAllTasks"
 import { createDateTextFilter } from "src/core/utils/tableFilters"
 
@@ -118,22 +118,5 @@ export const AllTasksColumns = [
         </div>
       )
     },
-  }),
-  columnHelperAll.accessor("view", {
-    header: "View",
-    id: "view",
-    enableColumnFilter: false,
-    enableSorting: false,
-    cell: (info) => (
-      <Link
-        className="btn btn-ghost"
-        href={Routes.ShowTaskPage({
-          projectId: info.getValue().projectId,
-          taskId: info.getValue().taskId,
-        })}
-      >
-        <MagnifyingGlassIcon width={25} className="stroke-primary" />
-      </Link>
-    ),
   }),
 ]

@@ -57,6 +57,13 @@ describe("all tasks table", () => {
     expect(screen.queryByText("Task number 1")).toBeNull()
   })
 
+  test("the Done switch starts on when done tasks are not hidden", () => {
+    usePaginatedQuery.mockReturnValue([{ tasks }])
+    render(<AllTasksList />)
+
+    expect((screen.getByLabelText("Done") as HTMLInputElement).checked).toBe(true)
+  })
+
   test.each([
     ["Overdue", "Task number 24"],
     ["Unread", "Task number 23"],
