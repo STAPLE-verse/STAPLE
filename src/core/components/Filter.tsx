@@ -28,10 +28,14 @@ function Filter({ column }: { column: Column<any, unknown> }) {
 
   const getUniqueKey = (value: any, index: number) => `${value}-${index}`
 
+  // number ranges are always short
+  const width = filterVariant === "range" || column.columnDef.meta?.narrowFilter ? "w-24" : "w-36"
   const sharedInputStyles =
-    "input w-36 text-primary input-primary input-bordered border-2 bg-base-300 rounded input-sm focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
+    width +
+    " input text-primary input-primary input-bordered border-2 bg-base-300 rounded input-sm focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
   const sharedSelectStyles =
-    "select w-36 text-primary select-primary select-bordered border-2 bg-base-300 rounded select-sm mt-2 focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
+    width +
+    " select text-primary select-primary select-bordered border-2 bg-base-300 rounded select-sm mt-2 focus:outline-secondary focus:outline-offset-0 focus:outline-width-3"
 
   return filterVariant === "range" ? (
     <div>

@@ -184,14 +184,22 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
             )}
             {/* Tabpanel for table view */}
             <Tab.Panel unmount={false}>
-              <ProjectTasksList viewWhere={viewWhere} toolbar={toolbar} />
+              <ProjectTasksList
+                viewWhere={viewWhere}
+                toolbar={toolbar}
+                removesWhenDone={onlyMine && (hideDone || overdueOnly)}
+              />
             </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>
       )}
       {projectPrivilege === MemberPrivileges.CONTRIBUTOR && (
         <div className="mt-4">
-          <ProjectTasksList viewWhere={viewWhere} toolbar={toolbar} />
+          <ProjectTasksList
+            viewWhere={viewWhere}
+            toolbar={toolbar}
+            removesWhenDone={onlyMine && (hideDone || overdueOnly)}
+          />
         </div>
       )}
     </>

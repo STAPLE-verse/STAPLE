@@ -32,8 +32,10 @@ export default function useProjectTasksListData(
         container: {
           select: { name: true },
         },
+        formVersion: true,
         taskLogs: {
           include: {
+            assignedTo: { select: { name: true, users: { select: { id: true } } } },
             comments: {
               include: {
                 commentReadStatus: myReadStatus(currentUser.id),
@@ -83,6 +85,7 @@ export default function useProjectTasksListData(
             },
           },
           include: {
+            assignedTo: { select: { name: true, users: { select: { id: true } } } },
             comments: {
               include: {
                 commentReadStatus: myReadStatus(currentUser.id),
@@ -123,5 +126,5 @@ export default function useProjectTasksListData(
   const tasks = processProjectTasks(fetchedTasks, async () => {
     await refetch()
   })
-  return { tasks, refetchTasks: refetch }
+  return { tasks, fetchedTasks, refetchTasks: refetch }
 }

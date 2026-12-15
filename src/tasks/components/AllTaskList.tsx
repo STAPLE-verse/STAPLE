@@ -13,7 +13,8 @@ import { FilterToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
 import { useState } from "react"
 import moment from "moment"
 import getMyMemberIds from "../queries/getMyMemberIds"
-import { MyPartContext, MyTaskPart } from "./MyPart"
+import { MyPartContext } from "./MyPart"
+import { buildMyParts } from "../utils/buildMyParts"
 
 type TaskWithLogs = TaskLogWithTaskProjectAndComments["task"] & {
   taskLogs: TaskLogWithTaskProjectAndComments[]
@@ -94,20 +95,10 @@ export const AllTasksList = () => {
 
   // What the My Part column needs, kept out of the rows so that search does not look through it
   const [myMembers] = useQuery(getMyMemberIds, null)
-  const parts: Record<number, MyTaskPart> = {}
-  latestLogs.forEach((log) => {
-    const task = log.task as TaskLogWithTaskProjectAndComments["task"] & {
-      formVersion?: { schema: unknown; uiSchema: unknown } | null
-    }
-    const part = (parts[log.taskId] ??= {
-      taskName: task.name,
-      completedById: myMembers.find((member) => member.projectId === task.projectId)?.id,
-      form: task.formVersion ?? undefined,
-      assignments: [],
-    })
-    const assignedTo = (log as { assignedTo?: { name: string | null } }).assignedTo
-    part.assignments.push({ log, teamName: assignedTo?.name ?? null })
-  })
+  const parts = buildMyParts(
+    latestLogs.map((log) => ({ log, task: log.task })),
+    myMembers
+  )
 
   // Overdue as on the dashboard: due before today, with my part still unfinished
   const today = moment().startOf("day")
@@ -121,7 +112,7 @@ export const AllTasksList = () => {
   return (
     <Card title="">
       <div className="overflow-y-auto">
-        <MyPartContext.Provider value={{ parts, hideDone }}>
+        <MyPartContext.Provider value={{ parts, hideDone: hideDone || overdueOnly }}>
           <Table
             columns={AllTasksColumns}
             data={shownTasks}
