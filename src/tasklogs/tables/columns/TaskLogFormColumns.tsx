@@ -163,7 +163,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
       const value = info.getValue()
       const isCompleted = value === "Completed"
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           {isCompleted ? (
             <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
           ) : (
@@ -178,6 +178,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -196,7 +197,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
       } else {
         icon = <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
       }
-      return <div className="flex">{icon}</div>
+      return <div className="flex justify-center">{icon}</div>
     },
     header: "Approved",
     id: "approved",
@@ -204,6 +205,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },
@@ -227,11 +229,13 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("taskLog", {
     cell: (info) => <TaskLogSchemaModal taskLog={info.getValue()} />,
     header: "Responses",
     enableColumnFilter: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {
     enableColumnFilter: false,
@@ -239,7 +243,7 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     cell: (info) => {
       const hasNewComments = (info.row.original.newCommentsCount ?? 0) > 0
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           <ToggleModal
             buttonLabel={
               <div className="relative">
@@ -273,5 +277,6 @@ export const TaskLogFormColumns: ColumnDef<ProcessedIndividualTaskLog | Processe
     },
     header: "Comments",
     id: "chat",
+    meta: { align: "center" },
   }),
 ]

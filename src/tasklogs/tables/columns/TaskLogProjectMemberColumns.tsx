@@ -18,7 +18,7 @@ import { Routes } from "@blitzjs/next"
 import TaskLogHistoryModal from "src/tasklogs/components/TaskLogHistoryModal"
 import { Tooltip } from "react-tooltip"
 import { TaskLogSchemaModal } from "src/tasklogs/components/TaskLogSchemaModal"
-import { TaskLogToggleModal } from "src/tasklogs/components/TaskLogToggleModal"
+import { TaskLogToggle } from "src/tasklogs/components/TaskLogToggle"
 import { createDateTextFilter } from "src/core/utils/tableFilters"
 
 type ProcessedTaskLog = (ProcessedIndividualTaskLog | ProcessedTeamTaskLog) & {
@@ -207,7 +207,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
       return schema ? (
         <TaskLogSchemaModal taskLog={taskLog} refetchTaskData={refetchTaskData} />
       ) : (
-        <TaskLogToggleModal taskLog={taskLog} refetchTaskData={refetchTaskData} />
+        <TaskLogToggle taskLog={taskLog} refetchTaskData={refetchTaskData} />
       )
     },
     header: "Responses",

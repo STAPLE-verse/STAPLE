@@ -1,6 +1,6 @@
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
-import { TaskLogToggleModal } from "../../components/TaskLogToggleModal"
+import { TaskLogToggle } from "../../components/TaskLogToggle"
 import { ProcessedIndividualTaskLog, ProcessedTeamTaskLog } from "../processing/processTaskLogs"
 import ToggleModal from "src/core/components/ToggleModal"
 import ChatBox from "src/comments/components/ChatBox"
@@ -166,7 +166,7 @@ export const TaskLogCompleteColumns: ColumnDef<
       const value = info.getValue()
       const isCompleted = value === "Completed"
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           {isCompleted ? (
             <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
           ) : (
@@ -181,6 +181,7 @@ export const TaskLogCompleteColumns: ColumnDef<
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -199,7 +200,7 @@ export const TaskLogCompleteColumns: ColumnDef<
       } else {
         icon = <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
       }
-      return <div className="flex">{icon}</div>
+      return <div className="flex justify-center">{icon}</div>
     },
     header: "Approved",
     id: "approved",
@@ -207,6 +208,7 @@ export const TaskLogCompleteColumns: ColumnDef<
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },
@@ -228,13 +230,15 @@ export const TaskLogCompleteColumns: ColumnDef<
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("taskLog", {
     enableColumnFilter: false,
     enableSorting: false,
-    cell: (info) => <TaskLogToggleModal taskLog={info.getValue()} />,
+    cell: (info) => <TaskLogToggle taskLog={info.getValue()} />,
     header: "Change Status",
     id: "updateStatus",
+    meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {
     enableColumnFilter: false,
@@ -242,7 +246,7 @@ export const TaskLogCompleteColumns: ColumnDef<
     cell: (info) => {
       const hasNewComments = (info.row.original.newCommentsCount ?? 0) > 0
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           <ToggleModal
             buttonLabel={
               <div className="relative">
@@ -276,5 +280,6 @@ export const TaskLogCompleteColumns: ColumnDef<
     },
     header: "Comments",
     id: "chat",
+    meta: { align: "center" },
   }),
 ]

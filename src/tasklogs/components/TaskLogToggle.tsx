@@ -2,10 +2,9 @@ import CompleteToggle from "./CompleteToggle"
 import { useParam } from "@blitzjs/next"
 import { CompletedAs } from "db"
 import { useCurrentContributor } from "src/contributors/hooks/useCurrentContributor"
-import ToggleModal from "src/core/components/ToggleModal"
 import { eventBus } from "src/core/utils/eventBus"
 
-export const TaskLogToggleModal = ({
+export const TaskLogToggle = ({
   taskLog,
   refetchTaskData,
 }: {
@@ -15,24 +14,16 @@ export const TaskLogToggleModal = ({
   const projectId = useParam("projectId", "number")
   const { projectMember: currentProjectMember } = useCurrentContributor(projectId)
 
-  const handleClose = () => {
-    eventBus.emit("taskLogUpdated")
-  }
-
   return (
-    <ToggleModal
-      buttonLabel="Edit Status"
-      buttonClassName="btn-info w-full"
-      modalTitle="Edit Task Completion"
-      saveButton={true}
-      onClose={handleClose}
-    >
+    // keyed, so the switch never keeps another row's position after sorting or filtering
+    <div key={taskLog.id} className="flex justify-center">
       <CompleteToggle
         taskLog={taskLog}
         completedById={currentProjectMember!.id}
-        completedAs={taskLog.name ? CompletedAs.TEAM : CompletedAs.INDIVIDUAL}
+        completedAs={taskLog.assignedTo?.name ? CompletedAs.TEAM : CompletedAs.INDIVIDUAL}
         refetchTaskData={refetchTaskData}
+        onSaved={() => eventBus.emit("taskLogUpdated")}
       />
-    </ToggleModal>
+    </div>
   )
 }
