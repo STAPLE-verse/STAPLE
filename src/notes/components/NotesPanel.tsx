@@ -223,7 +223,7 @@ export const NotesPanel = ({ projectId }: { projectId: number }) => {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      className={`btn btn-square ${n.pinned ? "btn-warning" : "btn-secondary"}`}
+                      className={`btn btn-square ${n.pinned ? "btn-accent" : "btn-secondary"}`}
                       disabled={!canEditRow(n)}
                       title={n.pinned ? "Unpin" : "Pin"}
                       onClick={async () => {
