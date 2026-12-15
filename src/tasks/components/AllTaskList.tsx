@@ -1,3 +1,4 @@
+import { myReadStatus } from "src/comments/utils/myReadStatus"
 import { useCurrentUser } from "src/users/hooks/useCurrentUser"
 import { usePaginatedQuery } from "@blitzjs/rpc"
 import getTasks from "src/tasks/queries/getTasks"
@@ -56,8 +57,7 @@ export const AllTasksList = () => {
           comments: {
             include: {
               commentReadStatus: {
-                // only my own read marks, or a comment others haven't read counts as unread for me
-                where: { projectMember: { name: null, users: { some: { id: currentUser?.id } } } },
+                ...myReadStatus(currentUser?.id),
                 include: {
                   projectMember: {
                     include: {

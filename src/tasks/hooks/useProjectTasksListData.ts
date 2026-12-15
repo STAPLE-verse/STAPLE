@@ -1,3 +1,4 @@
+import { myReadStatus } from "src/comments/utils/myReadStatus"
 import { useEffect, useMemo, useState } from "react"
 import { usePaginatedQuery, useQuery } from "@blitzjs/rpc"
 import { useCurrentUser } from "src/users/hooks/useCurrentUser"
@@ -35,7 +36,7 @@ export default function useProjectTasksListData(
           include: {
             comments: {
               include: {
-                commentReadStatus: true,
+                commentReadStatus: myReadStatus(currentUser.id),
                 author: {
                   include: {
                     users: {
@@ -84,7 +85,7 @@ export default function useProjectTasksListData(
           include: {
             comments: {
               include: {
-                commentReadStatus: true,
+                commentReadStatus: myReadStatus(currentUser.id),
                 author: {
                   include: {
                     users: {
