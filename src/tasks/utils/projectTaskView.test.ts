@@ -25,6 +25,25 @@ describe("project task view", () => {
     expect(shown(true, true)).toEqual([])
   })
 
+  test("overdue leaves out tasks that are finished, not yet due, or undated", () => {
+    const view = {
+      onlyMine: false,
+      hideDone: false,
+      userId: 7,
+      myDoneTaskIds: [],
+      overdueBefore: new Date(2026, 5, 1),
+    }
+    const past = new Date(2026, 0, 1)
+    const overdue = [
+      { id: 1, completed: false, deadline: past },
+      { id: 2, completed: true, deadline: past },
+      { id: 3, completed: false, deadline: new Date(2026, 11, 1) },
+      { id: 4, completed: false, deadline: null },
+    ].filter((task) => isTaskInView(task, view, []))
+
+    expect(overdue.map((task) => task.id)).toEqual([1])
+  })
+
   test("asks the database for the same thing", () => {
     const view = { userId: 7, myDoneTaskIds: [1] }
     expect(projectTaskWhere({ ...view, onlyMine: false, hideDone: true })).toEqual([

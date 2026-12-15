@@ -55,7 +55,7 @@ export const OnlyMyTasksToggle = ({
   onChange: (onlyMine: boolean) => void
 }) => (
   <FilterToggle
-    label="Only my tasks"
+    label="My Tasks"
     tooltip="Show only the tasks assigned to you"
     checked={onlyMine}
     onChange={onChange}

@@ -6,6 +6,7 @@ import { MemberPrivileges } from "@prisma/client"
 import { ProjectTasksList } from "src/tasks/components/ProjectTasksList"
 import createColumnMutation from "src/tasks/mutations/createColumn"
 import { useMemo, useState } from "react"
+import moment from "moment"
 import AddContainer from "src/tasks/components/AddContainer"
 import { CopyTaskSetButton } from "src/tasks/components/CopyTaskSetButton"
 import { useMutation, useQuery } from "@blitzjs/rpc"
@@ -13,7 +14,7 @@ import { InformationCircleIcon } from "@heroicons/react/24/outline"
 import { Tooltip } from "react-tooltip"
 import classNames from "classnames"
 import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
-import { OnlyMyTasksToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
+import { FilterToggle, OnlyMyTasksToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
 import { useCurrentUser } from "src/users/hooks/useCurrentUser"
 import getMyAssignedTaskIds from "../queries/getMyAssignedTaskIds"
 import { isTaskInView, projectTaskWhere } from "../utils/projectTaskView"
@@ -25,6 +26,7 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   // One set of switches for both the board and the table
   const { hideDone, setHideDone, doneTaskIds } = useHideDoneTasks()
   const [onlyMineChosen, setOnlyMine] = useState(false)
+  const [overdueOnly, setOverdueOnly] = useState(false)
   const isManager = projectPrivilege === MemberPrivileges.PROJECT_MANAGER
   // Everyone else only ever sees their own tasks
   const onlyMine = !isManager || onlyMineChosen
@@ -32,8 +34,14 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   const currentUser = useCurrentUser()
   const [myTaskIds] = useQuery(getMyAssignedTaskIds, { projectId: projectId! })
   const view = useMemo(
-    () => ({ onlyMine, hideDone, userId: currentUser!.id, myDoneTaskIds: doneTaskIds }),
-    [onlyMine, hideDone, currentUser, doneTaskIds]
+    () => ({
+      onlyMine,
+      hideDone,
+      userId: currentUser!.id,
+      myDoneTaskIds: doneTaskIds,
+      overdueBefore: overdueOnly ? moment().startOf("day").toDate() : undefined,
+    }),
+    [onlyMine, hideDone, currentUser, doneTaskIds, overdueOnly]
   )
   const viewWhere = useMemo(() => projectTaskWhere(view), [view])
   const defaultAddColumn = async (name: string) => {
@@ -46,6 +54,16 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   const toolbar = (
     <>
       {isManager && <OnlyMyTasksToggle onlyMine={onlyMine} onChange={setOnlyMine} />}
+      <FilterToggle
+        label="Overdue"
+        tooltip={
+          onlyMine
+            ? "Show only tasks past their due date that you have not finished"
+            : "Show only tasks past their due date that have not been marked complete"
+        }
+        checked={overdueOnly}
+        onChange={setOverdueOnly}
+      />
       <ShowDoneTasksToggle
         hideDone={hideDone}
         onChange={setHideDone}

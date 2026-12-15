@@ -29,7 +29,7 @@ const TaskBoard = ({
   toolbar,
 }: {
   toolbar?: ReactNode
-  isVisible?: (task: { id: number; completed: boolean }) => boolean
+  isVisible?: (task: { id: number; completed: boolean; deadline?: Date | null }) => boolean
   onAddColumn?: (fn: (name: string) => Promise<void>) => void
 }) => {
   // Setup
