@@ -12,11 +12,15 @@ import { useMutation } from "@blitzjs/rpc"
 import { InformationCircleIcon } from "@heroicons/react/24/outline"
 import { Tooltip } from "react-tooltip"
 import classNames from "classnames"
+import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
+import { ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
 
 export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0)
   const [showAddColumnModal, setShowAddColumnModal] = useState(false)
   const [createColumn] = useMutation(createColumnMutation)
+  // One switch for both the board and the table
+  const { hideDone, setHideDone, hiddenTaskIds } = useHideDoneTasks()
   const defaultAddColumn = async (name: string) => {
     await createColumn({ projectId: projectId!, name })
   }
@@ -47,6 +51,8 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
           className="z-[1099] ourtooltips"
         />
       </h1>
+
+      <ShowDoneTasksToggle hideDone={hideDone} onChange={setHideDone} />
 
       {projectPrivilege !== MemberPrivileges.CONTRIBUTOR && (
         <Tab.Group
@@ -123,19 +129,22 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
             {/* Tabpanel for kanban board */}
             {projectPrivilege === MemberPrivileges.PROJECT_MANAGER && (
               <Tab.Panel unmount={false}>
-                <TaskBoard onAddColumn={(fn) => setTaskBoardAddColumn(() => fn)} />
+                <TaskBoard
+                  hiddenTaskIds={hiddenTaskIds}
+                  onAddColumn={(fn) => setTaskBoardAddColumn(() => fn)}
+                />
               </Tab.Panel>
             )}
             {/* Tabpanel for table view */}
             <Tab.Panel unmount={false}>
-              <ProjectTasksList />
+              <ProjectTasksList hiddenTaskIds={hiddenTaskIds} />
             </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>
       )}
       {projectPrivilege === MemberPrivileges.CONTRIBUTOR && (
         <div className="mt-4">
-          <ProjectTasksList />
+          <ProjectTasksList hiddenTaskIds={hiddenTaskIds} />
         </div>
       )}
     </>

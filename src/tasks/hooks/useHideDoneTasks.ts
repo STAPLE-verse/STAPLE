@@ -9,8 +9,7 @@ export function useHideDoneTasks() {
   const [hideDone, setHideDone] = useState(currentUser?.hideDoneTasks ?? false)
   const [doneTaskIds] = useQuery(getMyDoneTaskIds, null)
 
-  // Goes into the list query, so that pages stay full
-  const hiddenWhere = hideDone ? { id: { notIn: doneTaskIds } } : {}
+  const hiddenTaskIds = hideDone ? doneTaskIds : []
 
-  return { hideDone, setHideDone, hiddenWhere }
+  return { hideDone, setHideDone, hiddenTaskIds }
 }

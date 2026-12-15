@@ -25,7 +25,9 @@ import createColumnMutation from "src/tasks/mutations/createColumn"
 
 const TaskBoard = ({
   onAddColumn,
+  hiddenTaskIds = [],
 }: {
+  hiddenTaskIds?: number[]
   onAddColumn?: (fn: (name: string) => Promise<void>) => void
 }) => {
   // Setup
@@ -53,6 +55,12 @@ const TaskBoard = ({
       onAddColumn(addColumn)
     }
   }, [onAddColumn, addColumn])
+
+  // Hidden cards are left out of the drawing only. Dragging works on the full columns, so they
+  // keep their place in the saved order.
+  const hidden = new Set(hiddenTaskIds)
+  const visible = (items: (typeof containers)[number]["items"]) =>
+    items.filter((item) => !hidden.has(item.id))
 
   // DND Handlers
   const sensors = useSensors(
@@ -85,10 +93,10 @@ const TaskBoard = ({
                 >
                   {/* @ts-ignore: suppress children error */}
                   <SortableContext
-                    items={container.items.map((item) => makeDragId("item", item.id))}
+                    items={visible(container.items).map((item) => makeDragId("item", item.id))}
                   >
                     <div className="flex items-start flex-col gap-y-4">
-                      {container.items.map((i) => (
+                      {visible(container.items).map((i) => (
                         <TaskItems
                           title={i.title}
                           id={i.id}
@@ -116,7 +124,7 @@ const TaskBoard = ({
               {activeData?.type === "container" && (
                 <TaskContainerPreview
                   title={findContainerTitle(activeData.columnId, containers)}
-                  items={findContainerItems(activeData.columnId, containers)}
+                  items={visible(findContainerItems(activeData.columnId, containers))}
                 />
               )}
             </DragOverlay>

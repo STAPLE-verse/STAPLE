@@ -30,11 +30,11 @@ export const AllTasksList = () => {
     | string
     | undefined
 
-  const { hideDone, setHideDone, hiddenWhere } = useHideDoneTasks()
+  const { hideDone, setHideDone, hiddenTaskIds } = useHideDoneTasks()
 
   const [{ tasks, count }] = usePaginatedQuery(getTasks, {
     where: {
-      ...hiddenWhere,
+      id: { notIn: hiddenTaskIds },
       taskLogs: {
         some: {
           assignedTo: {

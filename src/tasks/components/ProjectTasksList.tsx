@@ -2,12 +2,10 @@ import { useParam } from "@blitzjs/next"
 import { ProjectTasksColumns } from "src/tasks/tables/columns/ProjectTasksColumns"
 import Table from "src/core/components/Table"
 import useProjecTasksListData from "../hooks/useProjectTasksListData"
-import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
-import { ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ColumnFiltersState, PaginationState } from "@tanstack/react-table"
 
-export const ProjectTasksList = () => {
+export const ProjectTasksList = ({ hiddenTaskIds }: { hiddenTaskIds: number[] }) => {
   const projectId = useParam("projectId", "number")
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -16,14 +14,17 @@ export const ProjectTasksList = () => {
   const [search, setSearch] = useState("")
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
-  const { hideDone, setHideDone, hiddenWhere } = useHideDoneTasks()
+  // Back to the first page when done tasks are shown or hidden
+  useEffect(() => {
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+  }, [hiddenTaskIds.length])
 
   const { tasks, count } = useProjecTasksListData(
     projectId,
     pagination,
     search,
     columnFilters,
-    hiddenWhere
+    hiddenTaskIds
   )
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / pagination.pageSize))
 
@@ -43,15 +44,9 @@ export const ProjectTasksList = () => {
     setPagination((prev) => ({ ...prev, pageIndex: 0 }))
   }
 
-  const handleHideDoneChange = (hide: boolean) => {
-    setHideDone(hide)
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
-  }
-
   return (
     <div className="rounded-b-box rounded-tr-box bg-base-300 p-4">
       <div className="overflow-x-auto">
-        <ShowDoneTasksToggle hideDone={hideDone} onChange={handleHideDoneChange} />
         <Table
           columns={ProjectTasksColumns}
           data={tasks}
