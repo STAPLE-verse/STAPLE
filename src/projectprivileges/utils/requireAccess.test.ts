@@ -174,6 +174,20 @@ describe("requireAccess", () => {
         requireInviteAccess(ctx, 1, { allowInvitee: true, allowManager: false })
       ).rejects.toThrow()
     })
+
+    test("the invite code lets an account with a different email accept", async () => {
+      db.invitation.findUnique.mockResolvedValue({
+        projectId: 3,
+        email: "somebody.else@example.com",
+        invitationCode: "right-code",
+      })
+      const accept = (invitationCode?: string) =>
+        requireInviteAccess(ctx, 1, { allowInvitee: true, allowManager: false, invitationCode })
+
+      await expect(accept("right-code")).resolves.toBeUndefined()
+      await expect(accept("wrong-code")).rejects.toThrow()
+      await expect(accept()).rejects.toThrow()
+    })
   })
 
   test("changing a member's privilege needs a manager, and the user must be that member", async () => {

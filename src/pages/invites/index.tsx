@@ -42,7 +42,11 @@ const InvitesPage = () => {
 
       // 2) Accept the invite via the canonical mutation
       const result = await toast.promise(
-        acceptInviteMutation({ id: invite.id, userId: currentUser.id }),
+        acceptInviteMutation({
+          id: invite.id,
+          userId: currentUser.id,
+          invitationCode: values.invitationCode,
+        }),
         {
           loading: "Adding project...",
           success: "Project added!",
@@ -55,7 +59,11 @@ const InvitesPage = () => {
       await router.push(Routes.ShowProjectPage({ projectId }))
     } catch (error: any) {
       console.error(error)
-      setFormError("An error occurred during the submission. Please try again.")
+      setFormError(
+        error?.message === "You are already on this project."
+          ? error.message
+          : "An error occurred during the submission. Please try again."
+      )
     }
   }
 
