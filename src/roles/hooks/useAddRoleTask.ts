@@ -6,19 +6,15 @@ import { FORM_ERROR } from "final-form"
 export const useAddRoleTask = (refetch) => {
   const [updateTaskRoleMutation] = useMutation(updateTaskRole)
 
-  const handleAddRole = async (values, selectedIds) => {
+  const handleChangeRole = async (values, selectedIds, remove: boolean) => {
     try {
-      const updated = await updateTaskRoleMutation({
+      await updateTaskRoleMutation({
         rolesId: values.rolesId,
         tasksId: selectedIds,
-        disconnect: true,
+        disconnect: remove,
       })
       await refetch()
-      await toast.promise(Promise.resolve(updated), {
-        loading: "Adding roles to tasks...",
-        success: "Roles added!",
-        error: "Failed to add the roles...",
-      })
+      toast.success(remove ? "Roles removed from tasks!" : "Roles added to tasks!")
 
       return true
     } catch (error: any) {
@@ -29,5 +25,5 @@ export const useAddRoleTask = (refetch) => {
     }
   }
 
-  return { handleAddRole }
+  return { handleChangeRole }
 }

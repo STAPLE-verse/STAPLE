@@ -227,6 +227,11 @@ const CASES: Case[] = [
     input: { projectMembersId: ids(1), rolesId: ids(1), disconnect: false },
   },
   {
+    name: "updateTeamMemberRole",
+    load: () => import("src/projectmembers/mutations/updateTeamMemberRole"),
+    input: { projectMembersId: ids(1), rolesId: ids(1), disconnect: false },
+  },
+  {
     name: "deleteContributor",
     load: () => import("src/contributors/mutations/deleteContributor"),
     input: { id: 1 },

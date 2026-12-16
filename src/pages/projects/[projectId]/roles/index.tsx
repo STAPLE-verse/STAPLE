@@ -3,6 +3,7 @@ import { Tab } from "@headlessui/react"
 import Layout from "src/core/layouts/Layout"
 import TasksTab from "src/roles/components/TasksTab"
 import ContributorsTab from "src/roles/components/ContributorsTab"
+import TeamsTab from "src/roles/components/TeamsTab"
 import useProjectMemberAuthorization from "src/projectprivileges/hooks/UseProjectMemberAuthorization"
 import { MemberPrivileges } from "db"
 import { InformationCircleIcon } from "@heroicons/react/24/outline"
@@ -23,7 +24,7 @@ export const RolesTabs = () => {
         />
         <Tooltip
           id="project-roles-tooltip"
-          content="Assign roles to tasks or contributors by selecting one or many at once. This helps track responsibilities and team structure."
+          content="Assign roles to tasks, contributors, or team members by selecting one or many at once. This helps track responsibilities and team structure."
           className="z-[1099] ourtooltips"
         />
       </h1>
@@ -55,6 +56,18 @@ export const RolesTabs = () => {
           >
             Assign Contributors
           </Tab>
+          <Tab
+            className={({ selected }) =>
+              classNames(
+                "tab tab-lifted border",
+                selected
+                  ? "tab-active !bg-base-300 [--tab-bg:var(--fallback-b3,oklch(var(--b3)))]"
+                  : "!bg-base-100 hover:text-gray-500"
+              )
+            }
+          >
+            Assign Teams
+          </Tab>
           {/* TODO: First click on board does not change it after init */}
         </Tab.List>
 
@@ -67,6 +80,11 @@ export const RolesTabs = () => {
           {/* Tabpanel for Assign Contributors */}
           <Tab.Panel>
             <ContributorsTab />
+          </Tab.Panel>
+
+          {/* Tabpanel for Assign Teams */}
+          <Tab.Panel>
+            <TeamsTab />
           </Tab.Panel>
         </Tab.Panels>
       </Tab.Group>

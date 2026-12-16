@@ -7,6 +7,7 @@ interface CheckboxFieldTableProps<T> {
   options: { id: number; label: string }[]
   extraData?: T[]
   extraColumns?: any[]
+  initialPageSize?: number
 }
 
 const CheckboxFieldTable = <T,>({
@@ -14,6 +15,7 @@ const CheckboxFieldTable = <T,>({
   options,
   extraData = [],
   extraColumns = [],
+  initialPageSize,
 }: CheckboxFieldTableProps<T>) => {
   // Access the form's field state and helpers for the field that will store the array of selected IDs
   const {
@@ -64,7 +66,7 @@ const CheckboxFieldTable = <T,>({
 
   return (
     <div>
-      <Table columns={columns} data={data} addPagination={true} />
+      <Table columns={columns} data={data} addPagination={true} initialPageSize={initialPageSize} />
       {meta.touched && meta.error && (
         <div role="alert" style={{ color: "red" }}>
           {meta.error}

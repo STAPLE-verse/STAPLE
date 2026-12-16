@@ -66,6 +66,7 @@ const RoleSelect: React.FC<RoleSelectProps> = ({ projectManagerIds }) => {
         options={roleOptions}
         extraColumns={extraColumns}
         extraData={extraData}
+        initialPageSize={20}
       />
     </div>
   )
