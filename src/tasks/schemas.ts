@@ -154,3 +154,16 @@ export const CopyTaskSetSchema = z
   .refine((input) => input.taskIds.length * input.labels.length <= 500, {
     message: "That would create more than 500 tasks at once.",
   })
+
+// A field that is left out is not changed. Assignees and tags are added to what a task already has.
+export const BulkUpdateTasksSchema = z.object({
+  projectId: z.number(),
+  taskIds: z.array(z.number()).min(1),
+  containerId: z.number().optional().nullable(),
+  milestoneId: z.number().optional().nullable(),
+  startDate: z.date().optional().nullable(),
+  deadline: z.date().optional().nullable(),
+  projectMembersId: z.array(z.number()).optional().nullable(),
+  teamsId: z.array(z.number()).optional().nullable(),
+  tags: z.array(z.string()).optional().nullable(),
+})

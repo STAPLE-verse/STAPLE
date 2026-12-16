@@ -4,8 +4,9 @@ import TaskBoard from "src/tasks/components/TaskBoard"
 import Link from "next/link"
 import { MemberPrivileges } from "@prisma/client"
 import { ProjectTasksList } from "src/tasks/components/ProjectTasksList"
+import { BulkEditTasks } from "src/tasks/components/BulkEditTasks"
 import createColumnMutation from "src/tasks/mutations/createColumn"
-import { useMemo, useState } from "react"
+import { Suspense, useMemo, useState } from "react"
 import moment from "moment"
 import AddContainer from "src/tasks/components/AddContainer"
 import { CopyTaskSetButton } from "src/tasks/components/CopyTaskSetButton"
@@ -138,6 +139,18 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
                 >
                   Table
                 </Tab>
+                <Tab
+                  className={({ selected }) =>
+                    classNames(
+                      "tab tab-lifted border",
+                      selected
+                        ? "tab-active !bg-base-300 [--tab-bg:var(--fallback-b3,oklch(var(--b3)))]"
+                        : "!bg-base-100 hover:text-gray-500"
+                    )
+                  }
+                >
+                  Bulk Edit
+                </Tab>
               </Tab.List>
               <div className="flex flex-wrap justify-end items-center gap-3 py-2 ml-auto">
                 <Link
@@ -183,6 +196,14 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
                 removesWhenDone={onlyMine && (hideDone || overdueOnly)}
               />
             </Tab.Panel>
+            {/* Tabpanel for changing several tasks at once */}
+            {projectPrivilege === MemberPrivileges.PROJECT_MANAGER && (
+              <Tab.Panel>
+                <Suspense fallback={<div>Loading...</div>}>
+                  <BulkEditTasks projectId={projectId} />
+                </Suspense>
+              </Tab.Panel>
+            )}
           </Tab.Panels>
         </Tab.Group>
       )}
