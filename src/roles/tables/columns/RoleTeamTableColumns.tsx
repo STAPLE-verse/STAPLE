@@ -1,5 +1,5 @@
 import React from "react"
-import Link from "next/link"
+import { NameButton } from "src/roles/components/NameButton"
 import { Routes } from "@blitzjs/next"
 import { createColumnHelper } from "@tanstack/react-table"
 import { MultiSelectCheckbox } from "src/core/components/fields/MultiSelectCheckbox"
@@ -22,15 +22,13 @@ export const roleTeamTableColumns = [
     id: "name",
     header: "Team",
     cell: (info) => (
-      <Link
-        className="btn btn-outline btn-primary btn-sm h-auto py-1 normal-case"
+      <NameButton
+        name={info.getValue()}
         href={Routes.ShowTeamPage({
           projectId: info.row.original.projectId,
           teamId: info.row.original.id,
         })}
-      >
-        {info.getValue()}
-      </Link>
+      />
     ),
   }),
   columnHelper.accessor("members", {
