@@ -1,0 +1,79 @@
+diff --git a/node_modules/blitz/dist/chunks/routes-manifest.cjs b/node_modules/blitz/dist/chunks/routes-manifest.cjs
+index e5ed4a3..bd2a353 100644
+--- a/node_modules/blitz/dist/chunks/routes-manifest.cjs
++++ b/node_modules/blitz/dist/chunks/routes-manifest.cjs
+@@ -463,6 +463,13 @@ function parseDefaultExportName(contents) {
+   }
+   return (_a = result[1]) != null ? _a : null;
+ }
++// Write a temporary file and rename it over the old one, so the dev server can never read the
++// route list while it is empty or half written
++let replaceCount = 0;
++function replaceFile(file, contents, options) {
++  const temporary = `${file}.${process.pid}.${replaceCount++}.tmp`;
++  return fs.outputFile(temporary, contents, options).then(() => fs.rename(temporary, file));
++}
+ function generateManifest() {
+   return __async(this, null, function* () {
+     const config = yield loadConfig(process.cwd());
+@@ -490,13 +497,13 @@ function generateManifest() {
+     }
+     const { declaration, implementation } = setupManifest(routes);
+     const dotBlitz = path.join(yield findNodeModules.findNodeModulesRoot(process.cwd()), ".blitz");
+-    yield fs.outputFile(path.join(dotBlitz, "index.js"), implementation, {
++    yield replaceFile(path.join(dotBlitz, "index.js"), implementation, {
+       encoding: "utf-8"
+     });
+-    yield fs.outputFile(path.join(dotBlitz, "index-browser.js"), implementation, {
++    yield replaceFile(path.join(dotBlitz, "index-browser.js"), implementation, {
+       encoding: "utf-8"
+     });
+-    yield fs.outputFile(path.join(dotBlitz, "index.d.ts"), declaration, {
++    yield replaceFile(path.join(dotBlitz, "index.d.ts"), declaration, {
+       encoding: "utf-8"
+     });
+   });
+diff --git a/node_modules/blitz/dist/chunks/routes-manifest.mjs b/node_modules/blitz/dist/chunks/routes-manifest.mjs
+index 414f5a2..a77ca73 100644
+--- a/node_modules/blitz/dist/chunks/routes-manifest.mjs
++++ b/node_modules/blitz/dist/chunks/routes-manifest.mjs
+@@ -1,7 +1,7 @@
+ import { join } from 'path';
+ import os from 'os';
+ import { promises } from 'fs';
+-import { readdir, readFile, outputFile } from 'fs-extra';
++import { readdir, readFile, outputFile, rename } from 'fs-extra';
+ import Watchpack from 'watchpack';
+ import { f as findNodeModulesRoot } from './find-node-modules.mjs';
+ 
+@@ -456,6 +456,13 @@ function parseDefaultExportName(contents) {
+   }
+   return (_a = result[1]) != null ? _a : null;
+ }
++// Write a temporary file and rename it over the old one, so the dev server can never read the
++// route list while it is empty or half written
++let replaceCount = 0;
++function replaceFile(file, contents, options) {
++  const temporary = `${file}.${process.pid}.${replaceCount++}.tmp`;
++  return outputFile(temporary, contents, options).then(() => rename(temporary, file));
++}
+ function generateManifest() {
+   return __async(this, null, function* () {
+     const config = yield loadConfig(process.cwd());
+@@ -483,13 +490,13 @@ function generateManifest() {
+     }
+     const { declaration, implementation } = setupManifest(routes);
+     const dotBlitz = join(yield findNodeModulesRoot(process.cwd()), ".blitz");
+-    yield outputFile(join(dotBlitz, "index.js"), implementation, {
++    yield replaceFile(join(dotBlitz, "index.js"), implementation, {
+       encoding: "utf-8"
+     });
+-    yield outputFile(join(dotBlitz, "index-browser.js"), implementation, {
++    yield replaceFile(join(dotBlitz, "index-browser.js"), implementation, {
+       encoding: "utf-8"
+     });
+-    yield outputFile(join(dotBlitz, "index.d.ts"), declaration, {
++    yield replaceFile(join(dotBlitz, "index.d.ts"), declaration, {
+       encoding: "utf-8"
+     });
+   });

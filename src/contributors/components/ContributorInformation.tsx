@@ -1,6 +1,7 @@
 import { getPrivilegeText } from "src/core/utils/getPrivilegeText"
 import { Role, MemberPrivileges, User } from "db"
 import CollapseCard from "src/core/components/CollapseCard"
+import { rolesByCompletion } from "../utils/rolesByCompletion"
 import DateFormat from "src/core/components/DateFormat"
 import { Tooltip } from "react-tooltip"
 import { useQuery } from "@blitzjs/rpc"
@@ -9,7 +10,7 @@ import { useEffect } from "react"
 import getTasks from "src/tasks/queries/getTasks"
 import { useParam } from "@blitzjs/next"
 import getTaskLogs from "src/tasklogs/queries/getTaskLogs"
-import { TaskLogWithTask } from "src/core/types"
+import { TaskLogWithTask, TaskWithRoles } from "src/core/types"
 import getLatestTaskLogs from "src/tasklogs/hooks/getLatestTaskLogs"
 import { completedFormPercentage } from "src/widgets/utils/completedFormPercentage"
 import { completedTaskLogPercentage } from "src/widgets/utils/completedTaskLogPercentage"
@@ -86,6 +87,12 @@ const ContributorInformation = ({
     include: { roles: true },
   })
   const assignedRoles = (ProjectMember as typeof ProjectMember & { roles: Role[] }).roles
+  const taskRoles = rolesByCompletion(tasks as TaskWithRoles[], allTaskLogs)
+  const roleGroups = [
+    { title: "Assigned", roles: assignedRoles.map((role) => role.name) },
+    { title: "From completed tasks", roles: taskRoles.completed },
+    { title: "From uncompleted tasks", roles: taskRoles.uncompleted },
+  ]
 
   return (
     <>
@@ -202,25 +209,30 @@ const ContributorInformation = ({
         </div>
       </CollapseCard>
 
-      <CollapseCard title="Assigned Roles" defaultOpen={true} className="mt-4">
+      <CollapseCard title="Roles" defaultOpen={true} className="mt-4">
         <p>
-          Roles given to this contributor directly, including through their teams on Assign Teams.
-          Roles on their tasks are shown in the Task Roles chart above.
+          Assigned roles were given to this contributor directly, including through their teams on
+          Assign Teams. The others come from the tasks assigned to them.
         </p>
-        {assignedRoles.length === 0 ? (
-          <p className="italic mt-2">No roles have been assigned.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2 mt-2">
-            {assignedRoles.map((role) => (
-              <span
-                key={role.id}
-                className="bg-primary text-primary-content rounded px-2 py-1 text-md font-medium"
-              >
-                {role.name}
-              </span>
-            ))}
+        {roleGroups.map(({ title, roles }) => (
+          <div key={title} className="mt-3">
+            <p className="font-semibold">{title}</p>
+            {roles.length === 0 ? (
+              <p className="italic mt-1">None</p>
+            ) : (
+              <div className="flex flex-wrap gap-2 mt-1">
+                {roles.map((role) => (
+                  <span
+                    key={role}
+                    className="bg-primary text-primary-content rounded px-2 py-1 text-md font-medium"
+                  >
+                    {role}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        ))}
       </CollapseCard>
     </>
   )

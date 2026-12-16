@@ -1,6 +1,7 @@
 import { getQueryClient, useMutation, useQuery } from "@blitzjs/rpc"
 import { FORM_ERROR } from "final-form"
 import { useState } from "react"
+import { FormSpy } from "react-final-form"
 import toast from "react-hot-toast"
 import CheckboxFieldTable from "src/core/components/fields/CheckboxFieldTable"
 import DateField from "src/core/components/fields/DateField"
@@ -114,7 +115,7 @@ const BulkEditContent = ({ projectId }: { projectId: number }) => {
 
       <div className="divider divider-primary my-6" />
       <h2 className="text-2xl mb-2">Change selected tasks ({selectedIds.length})</h2>
-      <Form key={formKey} submitText="Update Tasks" onSubmit={handleSubmit}>
+      <Form key={formKey} onSubmit={handleSubmit}>
         {/* one change per line */}
         <div className="flex flex-col gap-4 w-full md:w-1/2">
           <LabelSelectField
@@ -125,6 +126,7 @@ const BulkEditContent = ({ projectId }: { projectId: number }) => {
             optionText="name"
             optionValue="id"
             disableFirstOption={false}
+            emptyOptionText="No change"
           />
           <LabelSelectField
             className={fieldClass}
@@ -134,6 +136,7 @@ const BulkEditContent = ({ projectId }: { projectId: number }) => {
             optionText="name"
             optionValue="id"
             disableFirstOption={false}
+            emptyOptionText="No change"
           />
           <DateField name="startDate" label="Start Date:" />
           <DateField name="deadline" label="Deadline:" />
@@ -163,6 +166,14 @@ const BulkEditContent = ({ projectId }: { projectId: number }) => {
             label="Add Tags (separate with commas):"
             type="text"
           />
+          {/* kept in the column, clear of the help button in the bottom right corner */}
+          <FormSpy subscription={{ submitting: true }}>
+            {({ submitting }) => (
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                Update Tasks
+              </button>
+            )}
+          </FormSpy>
         </div>
       </Form>
     </div>

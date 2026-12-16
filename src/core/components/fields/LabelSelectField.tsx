@@ -14,6 +14,8 @@ export interface LabeledSelectFieldProps extends PropsWithoutRef<JSX.IntrinsicEl
   outerProps?: PropsWithoutRef<JSX.IntrinsicElements["div"]>
   multiple?: boolean
   disableFirstOption?: boolean
+  // wording of the empty choice, when it can be picked
+  emptyOptionText?: string
 }
 
 export const LabelSelectField = forwardRef<HTMLSelectElement, LabeledSelectFieldProps>(
@@ -28,6 +30,7 @@ export const LabelSelectField = forwardRef<HTMLSelectElement, LabeledSelectField
       optionValue,
       multiple,
       disableFirstOption = true,
+      emptyOptionText = "Select none",
       type = "number",
       ...props
     },
@@ -52,7 +55,7 @@ export const LabelSelectField = forwardRef<HTMLSelectElement, LabeledSelectField
 
     const normalizedError = Array.isArray(error) ? error.join(", ") : error || submitError
 
-    const firstOptionText = disableFirstOption ? "Please select an option" : "Select none"
+    const firstOptionText = disableFirstOption ? "Please select an option" : emptyOptionText
 
     return (
       <div {...outerProps}>
