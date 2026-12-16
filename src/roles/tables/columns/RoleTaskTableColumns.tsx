@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import remarkBreaks from "remark-breaks"
 import { createColumnHelper } from "@tanstack/react-table"
-import Link from "next/link"
+import { NameButton } from "src/roles/components/NameButton"
 import { Routes } from "@blitzjs/next"
 import { MultiSelectCheckbox } from "../../../core/components/fields/MultiSelectCheckbox"
 import { SelectAllCheckbox } from "../../../core/components/fields/SelectAllCheckbox"
@@ -26,15 +26,13 @@ export const useRoleTaskTableColumns = () => {
       columnHelper.accessor("name", {
         id: "name",
         cell: (info) => (
-          <Link
-            className="btn btn-outline btn-primary btn-sm h-auto py-1 normal-case"
+          <NameButton
+            name={info.getValue()}
             href={Routes.ShowTaskPage({
               projectId: info.row.original.projectId,
               taskId: info.row.original.id,
             })}
-          >
-            {info.getValue()}
-          </Link>
+          />
         ),
         header: "Name",
       }),

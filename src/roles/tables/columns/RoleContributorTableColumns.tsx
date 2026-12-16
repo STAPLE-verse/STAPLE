@@ -1,6 +1,6 @@
 import React, { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
-import Link from "next/link"
+import { NameButton } from "src/roles/components/NameButton"
 import { Routes } from "@blitzjs/next"
 import { MultiSelectCheckbox } from "src/core/components/fields/MultiSelectCheckbox"
 import { SelectAllCheckbox } from "src/core/components/fields/SelectAllCheckbox"
@@ -24,15 +24,13 @@ export const useRoleContributorTableColumns = () => {
       columnHelper.accessor("username", {
         id: "username",
         cell: (info) => (
-          <Link
-            className="btn btn-outline btn-primary btn-sm h-auto py-1 normal-case"
+          <NameButton
+            name={info.getValue()}
             href={Routes.ShowContributorPage({
               projectId: info.row.original.projectId,
               contributorId: info.row.original.id,
             })}
-          >
-            {info.getValue()}
-          </Link>
+          />
         ),
         header: "Username",
       }),
