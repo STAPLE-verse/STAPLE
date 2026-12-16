@@ -1,5 +1,7 @@
 import { Ctx } from "blitz"
 import { resolver } from "@blitzjs/rpc"
+import { limitQuery } from "src/projectprivileges/utils/limitQuery"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 import { z } from "zod"
 
@@ -27,6 +29,7 @@ export default resolver.pipe(
   resolver.zod(DeleteNotificationSchema),
   resolver.authorize(),
   async (input: DeleteNotificationInput, ctx: Ctx) => {
+    limitQuery({ where: input.where }, queryShapes.notifications)
     // Both branches previously deleted by a caller-supplied `where`/`ids`
     // with no ownership check at all — any authenticated user could delete
     // any notification, or (via selectAll with where: {}) every notification

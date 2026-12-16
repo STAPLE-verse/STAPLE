@@ -1,4 +1,6 @@
 import { resolver } from "@blitzjs/rpc"
+import { limitQuery } from "src/projectprivileges/utils/limitQuery"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 import { paginate } from "blitz"
 import { getProjectAccess } from "src/projectprivileges/utils/getProjectAccess"
@@ -11,6 +13,7 @@ interface GetTaskLogsInput
 export default resolver.pipe(
   resolver.authorize(), // Automatically handles authorization
   async ({ where: requestedWhere, orderBy, include, skip = 0, take }: GetTaskLogsInput, ctx) => {
+    limitQuery({ where: requestedWhere, orderBy, include }, queryShapes.taskLogs)
     const userId = ctx.session.userId as number
     const access = await getProjectAccess(userId)
 

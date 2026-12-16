@@ -1,4 +1,5 @@
 import { resolver } from "@blitzjs/rpc"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 import { Form, FormVersion } from "db"
 import { paginate } from "blitz"
@@ -49,6 +50,7 @@ const mapForms = (
 export default resolver.pipe(
   resolver.authorize(),
   scopeReadQuery(
+    queryShapes.forms,
     async ({ where, orderBy, include, skip = 0, take }: GetFormInput) => {
       if (typeof take !== "number") {
         const [fetchedForms, count] = await Promise.all([
