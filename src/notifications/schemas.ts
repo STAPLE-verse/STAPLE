@@ -31,6 +31,11 @@ export const changedAssignmentSchema = z.object({
   completedBy: z.string(),
 })
 
+export const leftProjectSchema = z.object({
+  memberName: z.string(),
+  projectName: z.string(),
+})
+
 // Map template names to their corresponding Zod schemas
 export const templateToSchemaMap: Record<string, z.ZodSchema> = {
   taskAssigned: taskAssignedSchema,
@@ -38,6 +43,7 @@ export const templateToSchemaMap: Record<string, z.ZodSchema> = {
   addedToTeam: addedToTeamSchema,
   changedAssignment: changedAssignmentSchema,
   commentMade: commentMadeSchema,
+  leftProject: leftProjectSchema,
   // Add other mappings
 }
 

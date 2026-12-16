@@ -12,7 +12,8 @@ export default resolver.pipe(resolver.authorize(), async (_, ctx) => {
   // Step 1: Fetch tasks assigned to the current user
   const mine = { users: { some: { id: currentUser! } } }
   const assignedTasks = await db.task.findMany({
-    where: { assignedMembers: { some: mine } },
+    // not the memberships they have left or been removed from
+    where: { assignedMembers: { some: { ...mine, deleted: false } } },
     include: {
       taskLogs: true, // Include all task logs for each task
       project: true, // Optionally include the project

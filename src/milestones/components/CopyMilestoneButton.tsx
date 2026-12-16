@@ -38,7 +38,7 @@ export const CopyMilestoneButton = ({ milestoneId, projectId, taskCount }: Props
 
   return (
     <>
-      <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-success" onClick={() => setOpen(true)}>
         Copy Milestone
       </button>
       <Modal open={open} size="w-11/12 max-w-xl">

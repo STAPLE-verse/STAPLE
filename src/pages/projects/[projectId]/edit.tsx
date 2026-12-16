@@ -5,6 +5,7 @@ import { useQuery, useMutation } from "@blitzjs/rpc"
 import { useParam } from "@blitzjs/next"
 import Layout from "src/core/layouts/Layout"
 import deleteProject from "src/projects/mutations/deleteProject"
+import LeaveProject from "src/contributors/components/LeaveProject"
 import copyProject from "src/projects/mutations/copyProject"
 import { FormProjectSchema } from "src/projects/schemas"
 import getProject from "src/projects/queries/getProject"
@@ -139,6 +140,7 @@ export const EditProject = () => {
             <button type="button" className="btn btn-secondary" onClick={handleCopy}>
               Copy project
             </button>
+            <LeaveProject projectId={project.id} color="btn-accent" />
             <button type="button" className="btn btn-warning" onClick={handleDelete}>
               Delete project
             </button>
