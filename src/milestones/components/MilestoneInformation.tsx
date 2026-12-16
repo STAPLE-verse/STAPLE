@@ -1,10 +1,9 @@
-import Table from "src/core/components/Table"
 import { Milestone } from "@prisma/client"
 import DateFormat from "src/core/components/DateFormat"
 import TooltipWrapper from "src/core/components/TooltipWrapper"
 import CollapseCard from "src/core/components/CollapseCard"
 import { MilestoneSummary } from "./MilestoneSummary"
-import { ProjectTasksColumns } from "src/tasks/tables/columns/ProjectTasksColumns"
+import { MyPartTasksTable } from "src/tasks/components/MyPartTasksTable"
 import { ProjectTasksData } from "src/tasks/tables/processing/processProjectTasks"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
@@ -13,12 +12,14 @@ import remarkBreaks from "remark-breaks"
 interface MilestoneInformationProps {
   milestone: Milestone
   processedTasks: ProjectTasksData[]
+  tasks: any[]
   projectId: number
 }
 
 export const MilestoneInformation: React.FC<MilestoneInformationProps> = ({
   milestone,
   processedTasks,
+  tasks,
   projectId,
 }) => {
   return (
@@ -76,7 +77,7 @@ export const MilestoneInformation: React.FC<MilestoneInformationProps> = ({
 
       <CollapseCard title="Tasks" className="mt-4">
         <div className="overflow-x-auto">
-          <Table columns={ProjectTasksColumns} data={processedTasks} addPagination={true} />
+          <MyPartTasksTable rows={processedTasks} tasks={tasks} />
         </div>
       </CollapseCard>
     </>
