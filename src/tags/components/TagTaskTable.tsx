@@ -1,5 +1,4 @@
-import { ProjectTasksColumns } from "src/tasks/tables/columns/ProjectTasksColumns"
-import Table from "src/core/components/Table"
+import { MyPartTasksTable } from "src/tasks/components/MyPartTasksTable"
 import {
   ProjectTasksData,
   processProjectTasks,
@@ -17,7 +16,7 @@ export const TagTaskTable = ({ tasks }: TagTaskTableProps) => {
   return (
     <CollapseCard title="Tasks" className="mt-4">
       <div className="overflow-x-auto">
-        <Table columns={ProjectTasksColumns} data={processedTasks} addPagination={true} />
+        <MyPartTasksTable rows={processedTasks} tasks={tasks} />
       </div>
     </CollapseCard>
   )

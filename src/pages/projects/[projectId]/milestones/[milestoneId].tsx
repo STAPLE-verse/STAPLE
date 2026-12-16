@@ -46,8 +46,11 @@ const ShowMilestonePage = () => {
     orderBy: { id: "asc" },
     include: {
       container: true,
+      // the form and each log's assignee are for the My Part column
+      formVersion: true,
       taskLogs: {
         include: {
+          assignedTo: { select: { name: true, users: { select: { id: true } } } },
           comments: true,
         },
       },
@@ -123,6 +126,7 @@ const ShowMilestonePage = () => {
           <MilestoneInformation
             milestone={milestone}
             processedTasks={processedTasks}
+            tasks={milestoneTasks}
             projectId={projectId!}
           />
         </div>

@@ -14,8 +14,11 @@ const getTaskTags = resolver.pipe(
       where: { projectId },
       include: {
         container: true,
+        // the form and each log's assignee are for the My Part column
+        formVersion: true,
         taskLogs: {
           include: {
+            assignedTo: { select: { name: true, users: { select: { id: true } } } },
             comments: true,
           },
         },
