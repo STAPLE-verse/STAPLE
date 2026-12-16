@@ -1,4 +1,5 @@
 import { resolver } from "@blitzjs/rpc"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db from "db"
 import { Prisma } from "db"
 import { CommentWithAuthor } from "src/core/types"
@@ -10,6 +11,7 @@ interface GetCommentsInput
 export default resolver.pipe(
   resolver.authorize(),
   scopeReadQuery(
+    queryShapes.comments,
     async ({ where, orderBy, skip = 0, take }: GetCommentsInput): Promise<CommentWithAuthor[]> => {
       const comments = await db.comment.findMany({
         where,

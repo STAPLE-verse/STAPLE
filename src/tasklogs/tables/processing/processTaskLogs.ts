@@ -177,11 +177,14 @@ export type ProcessedTaskLogHistory = {
   refetchComments?: () => void
   newCommentsCount?: number
   refetchTaskData?: () => void
+  privilege: MemberPrivileges
 }
 
 export function processTaskLogHistory(
   taskLogs: TaskLogTaskCompleted[],
   comments: CommentWithAuthor[],
+  // the viewer's privilege: project managers can change approval
+  privilege: MemberPrivileges,
   refetchComments?: () => void,
   currentContributor?: number,
   refetchTaskData?: () => void
@@ -224,6 +227,7 @@ export function processTaskLogHistory(
       overdue,
       firstLogId: firstLog.id,
       refetchTaskData,
+      privilege,
     }
   })
 }

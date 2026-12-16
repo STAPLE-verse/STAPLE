@@ -1,4 +1,5 @@
 import { resolver } from "@blitzjs/rpc"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 import { paginate } from "blitz"
 
@@ -9,6 +10,7 @@ interface GetMilestonesInput
 export default resolver.pipe(
   resolver.authorize(),
   scopeReadQuery(
+    queryShapes.milestones,
     async ({ where, orderBy, include, skip = 0, take }: GetMilestonesInput) => {
       if (typeof take !== "number") {
         const [milestones, count] = await Promise.all([

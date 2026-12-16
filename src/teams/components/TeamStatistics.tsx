@@ -152,7 +152,7 @@ export const TeamStatistics = ({ teamId, projectId }) => {
         {/* Role Pie Chart */}
         <PieChartWidget
           data={rolePieData}
-          titleWidget={"Role Distribution"}
+          titleWidget={"Task Roles"}
           tooltip={"The distribution of roles across tasks assigned to the team"}
           noData={tasks.length === 0 || rolePieData.length === 0}
           noDataText="No tasks with roles found"

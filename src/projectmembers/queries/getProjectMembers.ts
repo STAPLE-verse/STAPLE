@@ -1,5 +1,6 @@
 import { paginate } from "blitz"
 import { resolver } from "@blitzjs/rpc"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 
 import { scopeReadQuery, inMyProjects } from "src/projectprivileges/utils/scopeReadQuery"
@@ -12,6 +13,7 @@ interface GetProjectMembersInput
 export default resolver.pipe(
   resolver.authorize(),
   scopeReadQuery(
+    queryShapes.projectMembers,
     async ({ where, orderBy, skip = 0, take, include }: GetProjectMembersInput) => {
       if (typeof take !== "number") {
         const [projectMembers, count] = await Promise.all([

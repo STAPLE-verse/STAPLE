@@ -3,6 +3,7 @@ import { invalidateQuery, useMutation } from "@blitzjs/rpc"
 import { CompletedAs, Status } from "db"
 import toast from "react-hot-toast"
 import Modal from "src/core/components/Modal"
+import getTaskTags from "src/tags/queries/getTaskTags"
 import CompleteSchema from "src/tasklogs/components/CompleteSchema"
 import updateTaskLog from "src/tasklogs/mutations/updateTaskLog"
 import getTasks from "../queries/getTasks"
@@ -36,6 +37,7 @@ export const MyPartContext = createContext<MyParts>({ parts: {}, hideDone: false
 const refreshLists = async () => {
   await invalidateQuery(getMyDoneTaskIds)
   await invalidateQuery(getTasks)
+  await invalidateQuery(getTaskTags)
 }
 
 const AssignmentControl = ({

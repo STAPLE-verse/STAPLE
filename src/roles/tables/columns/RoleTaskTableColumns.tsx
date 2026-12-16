@@ -3,6 +3,8 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import remarkBreaks from "remark-breaks"
 import { createColumnHelper } from "@tanstack/react-table"
+import { NameButton } from "src/roles/components/NameButton"
+import { Routes } from "@blitzjs/next"
 import { MultiSelectCheckbox } from "../../../core/components/fields/MultiSelectCheckbox"
 import { SelectAllCheckbox } from "../../../core/components/fields/SelectAllCheckbox"
 import { Tooltip } from "react-tooltip"
@@ -12,19 +14,26 @@ export type RoleTaskTableData = {
   description: string
   rolesNames: string
   id: number
+  projectId: number
 }
 
 const columnHelper = createColumnHelper<RoleTaskTableData>()
 
 // ColumnDefs
-export const useRoleTaskTableColumns = (data: RoleTaskTableData[]) => {
-  const allIds = useMemo(() => data.map((item) => item.id), [data])
-
+export const useRoleTaskTableColumns = () => {
   return useMemo(
     () => [
       columnHelper.accessor("name", {
         id: "name",
-        cell: (info) => <span>{info.getValue()}</span>,
+        cell: (info) => (
+          <NameButton
+            name={info.getValue()}
+            href={Routes.ShowTaskPage({
+              projectId: info.row.original.projectId,
+              taskId: info.row.original.id,
+            })}
+          />
+        ),
         header: "Name",
       }),
       columnHelper.accessor("description", {
@@ -51,15 +60,17 @@ export const useRoleTaskTableColumns = (data: RoleTaskTableData[]) => {
         enableColumnFilter: false,
         enableSorting: false,
         cell: (info) => <MultiSelectCheckbox id={info.getValue()} />,
-        header: () => (
+        header: ({ table }) => (
           <div
             className="flex items-center table-header-tooltip"
             data-tooltip-id="role-task-select-all"
           >
-            <SelectAllCheckbox allIds={allIds} />
+            <SelectAllCheckbox
+              allIds={table.getFilteredRowModel().rows.map((row) => row.original.id)}
+            />
             <Tooltip
               id="role-task-select-all"
-              content="This button selects all rows, even those filtered out."
+              content="This button selects the rows matching your search, on every page."
               className="ml-2 z-[1099] ourtooltips"
             />
           </div>
@@ -67,6 +78,6 @@ export const useRoleTaskTableColumns = (data: RoleTaskTableData[]) => {
         meta: { align: "center" },
       }),
     ],
-    [allIds]
+    []
   )
 }

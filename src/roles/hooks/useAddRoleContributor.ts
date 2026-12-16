@@ -6,19 +6,15 @@ import updateProjectMemberRole from "src/projectmembers/mutations/updateProjectM
 export const useAddRoleContributor = (refetch) => {
   const [updateProjectMemberRoleMutation] = useMutation(updateProjectMemberRole)
 
-  const handleAddRole = async (values, selectedIds) => {
+  const handleChangeRole = async (values, selectedIds, remove: boolean) => {
     try {
-      const updated = await updateProjectMemberRoleMutation({
+      await updateProjectMemberRoleMutation({
         rolesId: values.rolesId,
         projectMembersId: selectedIds,
-        disconnect: true,
+        disconnect: remove,
       })
       await refetch()
-      await toast.promise(Promise.resolve(updated), {
-        loading: "Adding roles to contributors...",
-        success: "Roles added!",
-        error: "Failed to add the roles...",
-      })
+      toast.success(remove ? "Roles removed from contributors!" : "Roles added to contributors!")
 
       return true
     } catch (error: any) {
@@ -29,5 +25,5 @@ export const useAddRoleContributor = (refetch) => {
     }
   }
 
-  return { handleAddRole }
+  return { handleChangeRole }
 }

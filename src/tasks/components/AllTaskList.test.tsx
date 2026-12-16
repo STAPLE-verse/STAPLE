@@ -14,6 +14,7 @@ vi.mock("src/tasks/queries/getTasks", () => ({ default: {} }))
 vi.mock("../queries/getTasks", () => ({ default: {} }))
 vi.mock("../queries/getMyDoneTaskIds", () => ({ default: {} }))
 vi.mock("../queries/getMyMemberIds", () => ({ default: {} }))
+vi.mock("src/tags/queries/getTaskTags", () => ({ default: {} }))
 vi.mock("src/tasklogs/mutations/updateTaskLog", () => ({ default: {} }))
 vi.mock("src/tasklogs/components/CompleteSchema", () => ({
   default: () => <button>Fill form</button>,

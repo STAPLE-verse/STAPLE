@@ -1,5 +1,5 @@
 import { getPrivilegeText } from "src/core/utils/getPrivilegeText"
-import { MemberPrivileges, User } from "db"
+import { Role, MemberPrivileges, User } from "db"
 import CollapseCard from "src/core/components/CollapseCard"
 import DateFormat from "src/core/components/DateFormat"
 import { Tooltip } from "react-tooltip"
@@ -83,118 +83,146 @@ const ContributorInformation = ({
       id: contributorId,
       projectId: projectId,
     },
+    include: { roles: true },
   })
+  const assignedRoles = (ProjectMember as typeof ProjectMember & { roles: Role[] }).roles
 
   return (
-    <CollapseCard title="Contributor Information" defaultOpen={true} className="mt-4">
-      {contributorUser.firstName && contributorUser.lastName && (
+    <>
+      <CollapseCard title="Contributor Information" defaultOpen={true} className="mt-4">
+        {contributorUser.firstName && contributorUser.lastName && (
+          <p>
+            <span className="font-semibold">Username:</span> {contributorUser.username}
+          </p>
+        )}
         <p>
-          <span className="font-semibold">Username:</span> {contributorUser.username}
+          <span className="font-semibold">Email:</span> {contributorUser.email}
         </p>
-      )}
-      <p>
-        <span className="font-semibold">Email:</span> {contributorUser.email}
-      </p>
-      <p>
-        <span className="font-semibold">Privilege:</span> {getPrivilegeText(contributorPrivilege)}
-      </p>
-      <p>
-        <span className="font-semibold">Added to Project: </span>{" "}
-        {<DateFormat date={contributorUser.createdAt}></DateFormat>}
-      </p>
-      {ProjectMember.tags &&
-        (() => {
-          const tagsArray =
-            typeof ProjectMember.tags === "string"
-              ? JSON.parse(ProjectMember.tags)
-              : ProjectMember.tags
+        <p>
+          <span className="font-semibold">Privilege:</span> {getPrivilegeText(contributorPrivilege)}
+        </p>
+        <p>
+          <span className="font-semibold">Added to Project: </span>{" "}
+          {<DateFormat date={contributorUser.createdAt}></DateFormat>}
+        </p>
+        {ProjectMember.tags &&
+          (() => {
+            const tagsArray =
+              typeof ProjectMember.tags === "string"
+                ? JSON.parse(ProjectMember.tags)
+                : ProjectMember.tags
 
-          return (
-            Array.isArray(tagsArray) &&
-            tagsArray.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 mt-2">
-                <span className="font-semibold mr-2">Tags:</span>
-                {tagsArray.map((tag, index) => (
-                  <span
-                    key={index}
-                    className="bg-primary text-primary-content rounded px-2 py-1 text-md font-medium"
-                  >
-                    {typeof tag === "object" && tag !== null && "value" in tag ? tag.value : ""}
-                  </span>
-                ))}
-              </div>
+            return (
+              Array.isArray(tagsArray) &&
+              tagsArray.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="font-semibold mr-2">Tags:</span>
+                  {tagsArray.map((tag, index) => (
+                    <span
+                      key={index}
+                      className="bg-primary text-primary-content rounded px-2 py-1 text-md font-medium"
+                    >
+                      {typeof tag === "object" && tag !== null && "value" in tag ? tag.value : ""}
+                    </span>
+                  ))}
+                </div>
+              )
             )
-          )
-        })()}
-      <div className="stats bg-base-300 text-lg font-bold w-full mt-2">
-        <div className="stat place-items-center">
-          <div className="stat-title text-2xl text-inherit" data-tooltip-id="task-status-tooltip">
-            Task Status
+          })()}
+        <div className="stats bg-base-300 text-lg font-bold w-full mt-2">
+          <div className="stat place-items-center">
+            <div className="stat-title text-2xl text-inherit" data-tooltip-id="task-status-tooltip">
+              Task Status
+            </div>
+            <Tooltip
+              id="task-status-tooltip"
+              content="Percent of overall tasks completed by the contributor"
+              className="z-[1099] ourtooltips"
+            />
+            {tasks.length === 0 ? (
+              <>No tasks were found</>
+            ) : (
+              <>
+                <div className="w-20 h-20 m-2">
+                  <GetCircularProgressDisplay proportion={taskPercent} />
+                </div>
+              </>
+            )}
           </div>
-          <Tooltip
-            id="task-status-tooltip"
-            content="Percent of overall tasks completed by the contributor"
-            className="z-[1099] ourtooltips"
-          />
-          {tasks.length === 0 ? (
-            <>No tasks were found</>
-          ) : (
-            <>
-              <div className="w-20 h-20 m-2">
-                <GetCircularProgressDisplay proportion={taskPercent} />
-              </div>
-            </>
-          )}
-        </div>
 
-        <div className="stat place-items-center">
-          <div className="stat-title text-2xl text-inherit" data-tooltip-id="task-approval-tooltip">
-            Task Approval
+          <div className="stat place-items-center">
+            <div
+              className="stat-title text-2xl text-inherit"
+              data-tooltip-id="task-approval-tooltip"
+            >
+              Task Approval
+            </div>
+            <Tooltip
+              id="task-approval-tooltip"
+              content="Percent of overall tasks approved"
+              className="z-[1099] ourtooltips"
+            />
+            {tasks.length === 0 ? (
+              <>No tasks were found</>
+            ) : (
+              <>
+                <div className="w-20 h-20 m-2">
+                  <GetCircularProgressDisplay proportion={approvalPercent} />
+                </div>
+              </>
+            )}
           </div>
-          <Tooltip
-            id="task-approval-tooltip"
-            content="Percent of overall tasks approved"
-            className="z-[1099] ourtooltips"
-          />
-          {tasks.length === 0 ? (
-            <>No tasks were found</>
-          ) : (
-            <>
-              <div className="w-20 h-20 m-2">
-                <GetCircularProgressDisplay proportion={approvalPercent} />
-              </div>
-            </>
-          )}
-        </div>
 
-        <div className="stat place-items-center">
-          <div className="stat-title text-2xl text-inherit" data-tooltip-id="form-status-tooltip">
-            <>Form Data</>
+          <div className="stat place-items-center">
+            <div className="stat-title text-2xl text-inherit" data-tooltip-id="form-status-tooltip">
+              <>Form Data</>
+            </div>
+            <Tooltip
+              id="form-status-tooltip"
+              content="Percent of required forms completed by the contributor"
+              className="z-[1099] ourtooltips"
+            />
+            {tasks.length === 0 || formPercent <= 0 ? (
+              <>No forms were required</>
+            ) : (
+              <>
+                <div className="w-20 h-20 m-2">
+                  <GetCircularProgressDisplay proportion={formPercent} />
+                </div>
+              </>
+            )}
           </div>
-          <Tooltip
-            id="form-status-tooltip"
-            content="Percent of required forms completed by the contributor"
-            className="z-[1099] ourtooltips"
+          <PieChartWidget
+            data={rolePieData}
+            titleWidget={"Task Roles"}
+            tooltip={"The distribution of roles across tasks assigned to this contributor"}
+            noData={tasks.length === 0 || rolePieData.length === 0}
+            noDataText="No tasks with roles found"
           />
-          {tasks.length === 0 || formPercent <= 0 ? (
-            <>No forms were required</>
-          ) : (
-            <>
-              <div className="w-20 h-20 m-2">
-                <GetCircularProgressDisplay proportion={formPercent} />
-              </div>
-            </>
-          )}
         </div>
-        <PieChartWidget
-          data={rolePieData}
-          titleWidget={"Role Distribution"}
-          tooltip={"The distribution of roles across tasks assigned to the team"}
-          noData={tasks.length === 0 || rolePieData.length === 0}
-          noDataText="No tasks with roles found"
-        />
-      </div>
-    </CollapseCard>
+      </CollapseCard>
+
+      <CollapseCard title="Assigned Roles" defaultOpen={true} className="mt-4">
+        <p>
+          Roles given to this contributor directly, including through their teams on Assign Teams.
+          Roles on their tasks are shown in the Task Roles chart above.
+        </p>
+        {assignedRoles.length === 0 ? (
+          <p className="italic mt-2">No roles have been assigned.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2 mt-2">
+            {assignedRoles.map((role) => (
+              <span
+                key={role.id}
+                className="bg-primary text-primary-content rounded px-2 py-1 text-md font-medium"
+              >
+                {role.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </CollapseCard>
+    </>
   )
 }
 
