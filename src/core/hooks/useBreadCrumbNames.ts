@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 import { BreadcrumbEntityType } from "../types"
 import getBreadcrumbLabel from "../queries/getBreadcrumbLabel"
 import { invoke } from "@blitzjs/rpc"
@@ -16,15 +16,14 @@ export const segmentToTypeMap: Record<string, BreadcrumbEntityType> = {
 export function useBreadcrumbNames(pathSegments: string[]) {
   // We are using composity keys of the type and the id: "project:1", "task:99"
   const { names, setName } = useBreadcrumbCache()
-  const seenKeys = useRef(new Set<string>())
+  // a new array every render, so the effect below watches the path itself
+  const path = pathSegments.join("/")
 
-  const fetchLabel = useCallback(
-    async (type: BreadcrumbEntityType, id: string) => {
+  // Look the names up again on every page change, since they may have been renamed (the cached
+  // name stays on screen in the meantime)
+  useEffect(() => {
+    const fetchLabel = async (type: BreadcrumbEntityType, id: string) => {
       const key = `${type}:${id}`
-      if (seenKeys.current.has(key) || names[key]) return
-
-      seenKeys.current.add(key)
-
       try {
         const label = await invoke(getBreadcrumbLabel, {
           type,
@@ -34,18 +33,16 @@ export function useBreadcrumbNames(pathSegments: string[]) {
       } catch (e) {
         console.warn("Could not fetch breadcrumb name for", key)
       }
-    },
-    [names, setName]
-  )
+    }
 
-  useEffect(() => {
-    pathSegments.forEach((segment, index) => {
-      const prev = pathSegments[index - 1]
+    const segments = path.split("/")
+    segments.forEach((segment, index) => {
+      const prev = segments[index - 1]
       if (!prev) return
       const type = segmentToTypeMap[prev]
       if (type && /^\d+$/.test(segment)) void fetchLabel(type, segment)
     })
-  }, [pathSegments, fetchLabel])
+  }, [path, setName])
 
   return names
 }

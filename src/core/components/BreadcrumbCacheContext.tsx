@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react"
+import { createContext, useCallback, useContext, useState } from "react"
 
 type BreadcrumbCache = Record<string, string>
 
@@ -13,9 +13,9 @@ const BreadcrumbCacheContext = createContext<{
 export const BreadcrumbCacheProvider = ({ children }: { children?: React.ReactNode }) => {
   const [names, setNames] = useState<BreadcrumbCache>({})
 
-  const setName = (key: string, label: string) => {
-    setNames((prev) => (prev[key] ? prev : { ...prev, [key]: label }))
-  }
+  const setName = useCallback((key: string, label: string) => {
+    setNames((prev) => (prev[key] === label ? prev : { ...prev, [key]: label }))
+  }, [])
 
   return (
     <BreadcrumbCacheContext.Provider value={{ names, setName }}>
