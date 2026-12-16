@@ -161,21 +161,23 @@ export async function requireTaskLogParticipant(
 }
 
 // An invitation can be accepted or declined by the person it is for (matched by email, as the
-// invites list does), and managed by the managers of its project
+// invites list does), or by whoever holds its code, since their account may use a different
+// email. It can be managed by the managers of its project.
 export async function requireInviteAccess(
   ctx: SessionCtx,
   invitationId: number,
-  options: { allowInvitee: boolean; allowManager: boolean }
+  options: { allowInvitee: boolean; allowManager: boolean; invitationCode?: string }
 ): Promise<void> {
   const userId = currentUserId(ctx)
   const access = await getProjectAccess(userId)
   const invitation = await db.invitation.findUnique({
     where: { id: invitationId },
-    select: { projectId: true, email: true },
+    select: { projectId: true, email: true, invitationCode: true },
   })
   if (!invitation) throw deny()
   if (options.allowManager && access.managerProjectIds.includes(invitation.projectId)) return
   if (options.allowInvitee) {
+    if (options.invitationCode && options.invitationCode === invitation.invitationCode) return
     const me = await db.user.findUnique({ where: { id: userId }, select: { email: true } })
     if (me && me.email.toLowerCase() === invitation.email.toLowerCase()) return
   }

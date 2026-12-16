@@ -32,4 +32,6 @@ export const DeleteInviteSchema = z.object({
 export const AcceptInviteSchema = z.object({
   id: z.number(),
   userId: z.number(),
+  // Sent when accepting by code, which works for an account with a different email
+  invitationCode: z.string().min(1).optional(),
 })
