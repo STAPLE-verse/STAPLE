@@ -34,6 +34,7 @@ const ProjectUpcomingTasks: React.FC<{ size: "SMALL" | "MEDIUM" | "LARGE" }> = (
   const today = moment().startOf("day")
   const upcomingTasks = latestLog
     .filter((taskLog) => {
+      if (currentUser?.hideDoneTasks && taskLog.status === "COMPLETED") return false
       if (taskLog && taskLog.task.deadline) {
         return moment(taskLog.task.deadline).isSameOrAfter(today, "day")
       }

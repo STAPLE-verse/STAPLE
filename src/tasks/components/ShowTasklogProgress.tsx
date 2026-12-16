@@ -3,12 +3,13 @@ import { useTaskContext } from "./TaskContext"
 import Stat from "src/core/components/Stat"
 import { GetCircularProgressDisplay } from "src/core/components/GetWidgetDisplay"
 import { Tooltip } from "react-tooltip"
+import { ApprovalDial } from "src/tasklogs/components/ApprovalDial"
 
 const ShowTasklogProgress = () => {
   const { task, projectMembers, taskLogProgress } = useTaskContext()
 
   const taskLogPercent = taskLogProgress.completed / taskLogProgress.all
-  const approvedLogPercent = taskLogProgress.approved / taskLogProgress.all
+  const { approved, notApproved, all } = taskLogProgress
 
   return (
     <>
@@ -26,12 +27,17 @@ const ShowTasklogProgress = () => {
           />
         </div>
       </Stat>
-      <Stat title="Task Approval" tooltipContent="Percent tasks that have been approved">
+      <Stat
+        title="Task Approval"
+        tooltipContent="Percent approved. The ring also shows what is not approved (warning color) and pending."
+      >
         <div className="w-20 h-20 mt-2" data-tooltip-id="approved-tooltip">
-          <GetCircularProgressDisplay proportion={approvedLogPercent} />
+          <ApprovalDial approved={approved} notApproved={notApproved} all={all} />
           <Tooltip
             id="approved-tooltip"
-            content={`${taskLogProgress.approved} tasks out of ${taskLogProgress.all}`}
+            content={`${approved} approved, ${notApproved} not approved, ${
+              all - approved - notApproved
+            } pending`}
             className="z-[1099] ourtooltips"
           />
         </div>

@@ -45,6 +45,7 @@ export const RoleTableColumns = [
         onRolesChanged={info.row.original.onRolesChanged}
       />
     ),
+    meta: { align: "center" },
   }),
   columnHelper.accessor("id", {
     id: "delete",
@@ -54,5 +55,6 @@ export const RoleTableColumns = [
     cell: (info) => (
       <DeleteRole id={info.getValue()} onRolesChanged={info.row.original.onRolesChanged} />
     ),
+    meta: { align: "center" },
   }),
 ]

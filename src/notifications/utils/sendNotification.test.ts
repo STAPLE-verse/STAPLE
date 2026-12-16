@@ -4,8 +4,12 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import { z } from "zod"
 
 const create = vi.fn()
+const findUser = vi.fn()
 vi.mock("db", () => ({
-  default: { notification: { create: (...args: unknown[]) => create(...args) } },
+  default: {
+    notification: { create: (...args: unknown[]) => create(...args) },
+    user: { findUnique: (...args: unknown[]) => findUser(...args) },
+  },
 }))
 vi.mock("../schemas", () => ({
   getDynamicSchema: (templateId: string) => {
@@ -44,9 +48,31 @@ describe("sendNotification (internal helper)", () => {
     })
   })
 
-  test("leaves the project out when there isn't one, and ignores the context argument", async () => {
+  test("leaves the project out when there isn't one, and works without a signed-in actor", async () => {
     await sendNotification({ templateId: "greeting", recipients: [3], data: { name: "Ada" } }, {})
     expect(create.mock.calls[0]![0].data).not.toHaveProperty("projectId")
+  })
+
+  const asUser3 = { session: { userId: 3 } }
+  const send = (recipients: number[]) =>
+    sendNotification({ templateId: "greeting", recipients, data: { name: "Ada" } }, asUser3)
+
+  test("leaves out the actor who turned off notifications about their own activity", async () => {
+    findUser.mockResolvedValue({ notifyOwnActivity: false })
+    await send([3, 4])
+    expect(create.mock.calls[0]![0].data.recipients).toEqual({ connect: [{ id: 4 }] })
+  })
+
+  test("keeps the actor who wants notifications about their own activity", async () => {
+    findUser.mockResolvedValue({ notifyOwnActivity: true })
+    await send([3, 4])
+    expect(create.mock.calls[0]![0].data.recipients).toEqual({ connect: [{ id: 3 }, { id: 4 }] })
+  })
+
+  test("writes nothing when the opted-out actor was the only recipient", async () => {
+    findUser.mockResolvedValue({ notifyOwnActivity: false })
+    await send([3])
+    expect(create).not.toHaveBeenCalled()
   })
 
   test("refuses data that doesn't fit the template, and an unknown template, without writing", async () => {

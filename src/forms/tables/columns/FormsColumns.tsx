@@ -109,6 +109,7 @@ export const getFormsColumns = (
       />
     ),
     header: "View",
+    meta: { align: "center" },
   }),
   columnHelper.accessor("id", {
     id: "edit",
@@ -131,6 +132,7 @@ export const getFormsColumns = (
         </Link>
       ),
     header: "Edit",
+    meta: { align: "center" },
   }),
   columnHelper.accessor("id", {
     id: "delete",
@@ -144,6 +146,7 @@ export const getFormsColumns = (
       />
     ),
     header: "Archive",
+    meta: { align: "center" },
   }),
   columnHelper.accessor("id", {
     id: "remove",
@@ -156,5 +159,6 @@ export const getFormsColumns = (
         <DeleteFormButton formId={info.getValue()} onDeleted={onFormsUpdated} />
       ),
     header: "Delete",
+    meta: { align: "center" },
   }),
 ]

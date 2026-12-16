@@ -1,3 +1,4 @@
+import { ApprovalCell } from "src/tasklogs/components/ApprovalCell"
 import React from "react"
 import { ColumnDef, FilterFn, createColumnHelper } from "@tanstack/react-table"
 import { ProcessedIndividualTaskLog } from "../processing/processTaskLogs"
@@ -18,7 +19,7 @@ import { Routes } from "@blitzjs/next"
 import TaskLogHistoryModal from "src/tasklogs/components/TaskLogHistoryModal"
 import { Tooltip } from "react-tooltip"
 import { TaskLogSchemaModal } from "src/tasklogs/components/TaskLogSchemaModal"
-import { TaskLogToggleModal } from "src/tasklogs/components/TaskLogToggleModal"
+import { TaskLogToggle } from "src/tasklogs/components/TaskLogToggle"
 import { createDateTextFilter } from "src/core/utils/tableFilters"
 
 type ProcessedTaskLog = (ProcessedIndividualTaskLog | ProcessedTeamTaskLog) & {
@@ -128,10 +129,14 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
   }),
   columnHelper.accessor("status", {
     cell: (info) => {
-      const value = info.getValue()
-      const isCompleted = value === "Completed"
+      // tasks without a form are completed right here
+      const { schema, taskLog, refetchTaskData } = info.row.original
+      if (!schema) {
+        return <TaskLogToggle taskLog={taskLog} refetchTaskData={refetchTaskData} />
+      }
+      const isCompleted = info.getValue() === "Completed"
       return (
-        <div className="flex">
+        <div className="flex justify-center">
           {isCompleted ? (
             <CheckCircleIcon className="h-6 w-6 text-success" title="Completed" />
           ) : (
@@ -146,6 +151,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     enableSorting: true,
     filterFn: statusFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Completed", value: "completed" },
@@ -154,26 +160,21 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     },
   }),
   columnHelper.accessor("approved", {
-    cell: (info) => {
-      const value = info.getValue() as boolean | null
-      return (
-        <div className="flex">
-          {value === true ? (
-            <CheckCircleIcon className="h-6 w-6 text-success" title="Approved" />
-          ) : value === false ? (
-            <XCircleIcon className="h-6 w-6 text-error" title="Not Approved" />
-          ) : (
-            <ClockIcon className="h-6 w-6 text-warning" title="Pending" />
-          )}
-        </div>
-      )
-    },
+    cell: (info) => (
+      <ApprovalCell
+        value={info.getValue() as boolean | null}
+        taskLogId={info.row.original.taskLog?.id}
+        privilege={info.row.original.privilege}
+        refetchTaskData={info.row.original.refetchTaskData}
+      />
+    ),
     header: "Approved",
     id: "approved",
     enableColumnFilter: true,
     enableSorting: true,
     filterFn: approvalFilter,
     meta: {
+      align: "center",
       filterVariant: "select",
       selectOptions: [
         { label: "Approved", value: "approved" },
@@ -199,6 +200,7 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     id: "history",
     enableColumnFilter: false,
     enableSorting: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("taskLog", {
     cell: (info) => {
@@ -206,12 +208,11 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
       const taskLog = info.getValue()
       return schema ? (
         <TaskLogSchemaModal taskLog={taskLog} refetchTaskData={refetchTaskData} />
-      ) : (
-        <TaskLogToggleModal taskLog={taskLog} refetchTaskData={refetchTaskData} />
-      )
+      ) : null
     },
     header: "Responses",
     enableColumnFilter: false,
+    meta: { align: "center" },
   }),
   columnHelper.accessor("firstLogId", {
     enableColumnFilter: false,
@@ -253,5 +254,6 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
     },
     header: "Comments",
     id: "chat",
+    meta: { align: "center" },
   }),
 ]

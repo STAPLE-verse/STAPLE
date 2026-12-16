@@ -100,6 +100,7 @@ export async function fetchAndGroupOverdueTasks() {
     include: {
       project: { select: { name: true } },
       assignedMembers: {
+        where: { deleted: false },
         include: {
           users: { select: { email: true } },
         },

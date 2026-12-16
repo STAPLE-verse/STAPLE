@@ -79,6 +79,7 @@ export const TagMilestoneColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -94,6 +95,7 @@ export const TagMilestoneColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -112,6 +114,7 @@ export const TagMilestoneColumns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),

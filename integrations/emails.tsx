@@ -130,6 +130,9 @@ alt="STAPLE Logo" height="200"></center>
         click Invitations on the sidebar menu and click "Accept by Code". You would
         use code: "${projectmember.invitationCode}" to add this project.
         <p>
+        <strong>This is a one-time code. Please do not forward it.</strong> If other people
+        should join the project, ask a project manager to invite them directly.
+        <p>
         If you need more help, you can reply to this email to create a ticket.
         <p>
         Thanks,

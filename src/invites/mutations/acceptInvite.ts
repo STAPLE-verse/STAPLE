@@ -20,15 +20,26 @@ const parseFormerTeamIds = (value: unknown): number[] => {
 export default resolver.pipe(
   resolver.zod(AcceptInviteSchema),
   resolver.authorize(),
-  async ({ id, userId }, ctx) => {
+  async ({ id, userId, invitationCode }, ctx) => {
     requireSelf(ctx, userId)
-    await requireInviteAccess(ctx, id, { allowInvitee: true, allowManager: false })
+    await requireInviteAccess(ctx, id, {
+      allowInvitee: true,
+      allowManager: false,
+      invitationCode,
+    })
     // Find the invitation and related roles
     const invite = await db.invitation.findUnique({
       where: { id },
       include: { roles: true, pendingTeams: true },
     })
     if (!invite) throw new Error("Invitation not found")
+
+    // A code can be entered from any account, including one already on the project
+    const alreadyOn = await db.projectPrivilege.findFirst({
+      where: { userId, projectId: invite.projectId },
+      select: { id: true },
+    })
+    if (alreadyOn) throw new Error("You are already on this project.")
 
     let projectMember
     let formerTeamIds: number[] = []
@@ -55,19 +66,20 @@ export default resolver.pipe(
       }
     }
 
-    // Check if this is a reassignment invitation
-    if (invite.reassignmentFor) {
-      const reassignmentTarget = await db.projectMember.findUnique({
-        where: { id: invite.reassignmentFor },
-      })
-      if (!reassignmentTarget) {
-        throw new Error("Reassignment target not found")
-      }
+    // A reassignment invitation restores the person's old membership. Someone else using its code
+    // (from another account) must not take that record over, so they join as a new member.
+    const reassignmentTarget = invite.reassignmentFor
+      ? await db.projectMember.findFirst({
+          where: { id: invite.reassignmentFor, users: { some: { id: userId } } },
+        })
+      : null
+
+    if (reassignmentTarget) {
       formerTeamIds = parseFormerTeamIds(reassignmentTarget.formerTeamIds)
 
       // Restore the soft-deleted ProjectMember
       projectMember = await db.projectMember.update({
-        where: { id: invite.reassignmentFor },
+        where: { id: reassignmentTarget.id },
         data: {
           deleted: false,
           tags: invite.tags as any,
@@ -213,8 +225,8 @@ export default resolver.pipe(
                 routeData: {
                   path: Routes.ShowTaskPage({ projectId: invite.projectId, taskId: t.id }).href,
                 },
-              },
-              ctx
+              }
+              // No ctx: these tasks are news to the person joining
             )
           })
         )

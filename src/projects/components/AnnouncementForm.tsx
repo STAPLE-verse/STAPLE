@@ -140,7 +140,7 @@ export function AnnouncementForm<S extends z.ZodType<any, any>>(props: FormProps
       <ToggleModal
         buttonLabel="Assign Team(s)"
         modalTitle="Select Teams"
-        buttonClassName="w-full btn-info"
+        buttonClassName="w-full btn-secondary"
         saveButton={true}
       >
         <div className="col-span-full w-full grid grid-cols-1 gap-4">

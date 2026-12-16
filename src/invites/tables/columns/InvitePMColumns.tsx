@@ -42,5 +42,6 @@ export const InvitePMColumns = [
     enableColumnFilter: false,
     enableSorting: false,
     cell: (info) => <DeleteInvite row={info.row.original}></DeleteInvite>,
+    meta: { align: "center" },
   }),
 ]

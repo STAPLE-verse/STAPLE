@@ -5,23 +5,77 @@ import Link from "next/link"
 import { MemberPrivileges } from "@prisma/client"
 import { ProjectTasksList } from "src/tasks/components/ProjectTasksList"
 import createColumnMutation from "src/tasks/mutations/createColumn"
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import moment from "moment"
 import AddContainer from "src/tasks/components/AddContainer"
 import { CopyTaskSetButton } from "src/tasks/components/CopyTaskSetButton"
-import { useMutation } from "@blitzjs/rpc"
+import { useMutation, useQuery } from "@blitzjs/rpc"
 import { InformationCircleIcon } from "@heroicons/react/24/outline"
 import { Tooltip } from "react-tooltip"
 import classNames from "classnames"
+import { useHideDoneTasks } from "../hooks/useHideDoneTasks"
+import { FilterToggle, OnlyMyTasksToggle, ShowDoneTasksToggle } from "./ShowDoneTasksToggle"
+import { useCurrentUser } from "src/users/hooks/useCurrentUser"
+import { useRememberedSwitch } from "../hooks/useRememberedSwitch"
+import getMyAssignedTaskIds from "../queries/getMyAssignedTaskIds"
+import { isTaskInView, projectTaskWhere } from "../utils/projectTaskView"
 
 export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0)
   const [showAddColumnModal, setShowAddColumnModal] = useState(false)
   const [createColumn] = useMutation(createColumnMutation)
+  // One set of switches for both the board and the table
+  const { hideDone, setHideDone, doneTaskIds } = useHideDoneTasks()
+  const [overdueOnly, setOverdueOnly] = useState(false)
+  const isManager = projectPrivilege === MemberPrivileges.PROJECT_MANAGER
+  const currentUser = useCurrentUser()
+  const [onlyMineChosen, setOnlyMine] = useRememberedSwitch(
+    `myTasks-${currentUser!.id}-${projectId}`
+  )
+  // Everyone else only ever sees their own tasks
+  const onlyMine = !isManager || onlyMineChosen
+  const [myTaskIds] = useQuery(getMyAssignedTaskIds, { projectId: projectId! })
+  const view = useMemo(
+    () => ({
+      onlyMine,
+      hideDone,
+      userId: currentUser!.id,
+      myDoneTaskIds: doneTaskIds,
+      overdueBefore: overdueOnly ? moment().startOf("day").toDate() : undefined,
+    }),
+    [onlyMine, hideDone, currentUser, doneTaskIds, overdueOnly]
+  )
+  const viewWhere = useMemo(() => projectTaskWhere(view), [view])
   const defaultAddColumn = async (name: string) => {
     await createColumn({ projectId: projectId!, name })
   }
   const [taskBoardAddColumn, setTaskBoardAddColumn] = useState<(name: string) => void>(
     () => defaultAddColumn
+  )
+
+  const toolbar = (
+    <>
+      {isManager && <OnlyMyTasksToggle onlyMine={onlyMine} onChange={setOnlyMine} />}
+      <FilterToggle
+        label="Overdue"
+        tooltip={
+          onlyMine
+            ? "Show only tasks past their due date that you have not finished"
+            : "Show only tasks past their due date that have not been marked complete"
+        }
+        checked={overdueOnly}
+        onChange={setOverdueOnly}
+      />
+      <ShowDoneTasksToggle
+        hideDone={hideDone}
+        onChange={setHideDone}
+        tooltip={
+          onlyMine
+            ? "Include tasks where you have finished your part"
+            : "Include tasks that have been marked complete"
+        }
+      />
+    </>
   )
 
   const handleAddColumn = async (name: string) => {
@@ -85,28 +139,19 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
                   Table
                 </Tab>
               </Tab.List>
-              <div className="flex justify-end items-start ml-auto">
-                <p className="p-2">
-                  <Link
-                    className="btn btn-primary"
-                    href={Routes.NewTaskPage({ projectId: projectId! })}
-                  >
-                    Create New Task
-                  </Link>
-                </p>
-                <p className="p-2">
-                  <CopyTaskSetButton projectId={projectId!} />
-                </p>
+              <div className="flex flex-wrap justify-end items-center gap-3 py-2 ml-auto">
+                <Link
+                  className="btn btn-primary"
+                  href={Routes.NewTaskPage({ projectId: projectId! })}
+                >
+                  Create New Task
+                </Link>
+                <CopyTaskSetButton projectId={projectId!} />
                 {selectedIndex === 0 && (
                   <>
-                    <p className="mt-2">
-                      <button
-                        className="btn btn-secondary"
-                        onClick={() => setShowAddColumnModal(true)}
-                      >
-                        Add New Column
-                      </button>
-                    </p>
+                    <button className="btn btn-info" onClick={() => setShowAddColumnModal(true)}>
+                      Add New Column
+                    </button>
                     <AddContainer
                       projectId={projectId}
                       show={showAddColumnModal}
@@ -123,19 +168,31 @@ export const ProjectTasksTabs = ({ projectPrivilege, projectId }) => {
             {/* Tabpanel for kanban board */}
             {projectPrivilege === MemberPrivileges.PROJECT_MANAGER && (
               <Tab.Panel unmount={false}>
-                <TaskBoard onAddColumn={(fn) => setTaskBoardAddColumn(() => fn)} />
+                <TaskBoard
+                  toolbar={toolbar}
+                  isVisible={(task) => isTaskInView(task, view, myTaskIds)}
+                  onAddColumn={(fn) => setTaskBoardAddColumn(() => fn)}
+                />
               </Tab.Panel>
             )}
             {/* Tabpanel for table view */}
             <Tab.Panel unmount={false}>
-              <ProjectTasksList />
+              <ProjectTasksList
+                viewWhere={viewWhere}
+                toolbar={toolbar}
+                removesWhenDone={onlyMine && (hideDone || overdueOnly)}
+              />
             </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>
       )}
       {projectPrivilege === MemberPrivileges.CONTRIBUTOR && (
         <div className="mt-4">
-          <ProjectTasksList />
+          <ProjectTasksList
+            viewWhere={viewWhere}
+            toolbar={toolbar}
+            removesWhenDone={onlyMine && (hideDone || overdueOnly)}
+          />
         </div>
       )}
     </>

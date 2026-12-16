@@ -133,12 +133,14 @@ type TableProps<TData> = {
   enableFilters?: boolean
   enableGlobalSearch?: boolean
   globalSearchPlaceholder?: string
+  toolbar?: React.ReactNode // switches shown on the same row as the search box
   addPagination?: boolean
   manualPagination?: boolean
   paginationState?: PaginationState
   onPaginationChange?: OnChangeFn<PaginationState>
   pageCount?: number
   pageSizeOptions?: number[]
+  initialPageSize?: number // only when the table does its own paging
   onGlobalFilterChange?: (filter: string) => void
   onColumnFiltersChange?: (filters: ColumnFiltersState) => void
   classNames?: {
@@ -188,12 +190,14 @@ const Table = <TData,>({
   enableFilters = true,
   enableGlobalSearch = true,
   globalSearchPlaceholder = "Search...",
+  toolbar,
   addPagination = false,
   manualPagination = false,
   paginationState,
   onPaginationChange,
   pageCount: controlledPageCount,
   pageSizeOptions = [5, 10, 20, 30, 40, 50],
+  initialPageSize = 5,
   onGlobalFilterChange,
   onColumnFiltersChange,
 }: TableProps<TData>) => {
@@ -202,7 +206,7 @@ const Table = <TData,>({
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [internalPagination, setInternalPagination] = React.useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 5,
+    pageSize: initialPageSize,
   })
 
   const resolvedPaginationState = manualPagination
@@ -286,7 +290,12 @@ const Table = <TData,>({
   return (
     <>
       {enableGlobalSearch && (
-        <div className={`mb-2 mt-2 mr-2 flex justify-end ${classNames?.searchContainer || ""}`}>
+        <div
+          className={`mb-2 mt-2 mr-2 flex flex-wrap items-center justify-end gap-4 ${
+            classNames?.searchContainer || ""
+          }`}
+        >
+          {toolbar}
           <input
             type="text"
             value={globalFilter ?? ""}
@@ -311,15 +320,13 @@ const Table = <TData,>({
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <th key={header.id} className={classNames?.th}>
+                <th key={header.id} className={`align-top ${classNames?.th || ""}`}>
                   {header.isPlaceholder ? null : (
                     <>
                       <div
-                        className={
-                          header.column.getCanSort()
-                            ? "cursor-pointer select-none flex flex-row gap-2"
-                            : "flex flex-row gap-2"
-                        }
+                        className={`flex flex-row gap-2 ${
+                          header.column.columnDef.meta?.align === "center" ? "justify-center" : ""
+                        } ${header.column.getCanSort() ? "cursor-pointer select-none" : ""}`}
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -332,7 +339,11 @@ const Table = <TData,>({
                         ) : null}
                       </div>
                       {header.column.getCanFilter() ? (
-                        <div>
+                        <div
+                          className={`mt-1 flex ${
+                            header.column.columnDef.meta?.align === "center" ? "justify-center" : ""
+                          }`}
+                        >
                           <Filter column={header.column} />
                         </div>
                       ) : null}
@@ -354,7 +365,15 @@ const Table = <TData,>({
             table.getRowModel().rows.map((row) => (
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className={classNames?.td}>
+                  <td
+                    key={cell.id}
+                    className={`${classNames?.td || ""} ${
+                      // also centres what a cell wraps itself in, whether a flex row or a block
+                      cell.column.columnDef.meta?.align === "center"
+                        ? "text-center [&>*]:mx-auto [&>*]:justify-center"
+                        : ""
+                    }`}
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

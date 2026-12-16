@@ -1,3 +1,4 @@
+import { myReadStatus } from "src/comments/utils/myReadStatus"
 import React, { FC } from "react"
 import { useQuery } from "@blitzjs/rpc"
 import { Routes } from "@blitzjs/next"
@@ -30,6 +31,7 @@ const AllTaskTotal: React.FC<{ size: "SMALL" | "MEDIUM" | "LARGE" }> = ({ size }
       comments: {
         include: {
           commentReadStatus: {
+            ...myReadStatus(currentUser?.id),
             include: {
               projectMember: {
                 include: {

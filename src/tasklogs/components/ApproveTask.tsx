@@ -5,7 +5,17 @@ import { useCurrentContributor } from "src/contributors/hooks/useCurrentContribu
 import { useParam } from "@blitzjs/next"
 import { toast } from "react-hot-toast" // Import the toast
 
-export const ApproveDropdown = ({ value, taskLogId, onChange }) => {
+export const ApproveDropdown = ({
+  value,
+  taskLogId,
+  onChange,
+  onSaved,
+}: {
+  value: boolean | null
+  taskLogId: number
+  onChange: (value: boolean | null) => void
+  onSaved?: () => void
+}) => {
   const [updateApprovalMutation] = useMutation(updateApproval)
   const [selectedApproval, setSelectedApproval] = useState(value ?? null) // Use null as the default value
   const projectId = useParam("projectId", "number")
@@ -27,6 +37,7 @@ export const ApproveDropdown = ({ value, taskLogId, onChange }) => {
       completedById: currentContributor!.id,
       approved: newValue,
     })
+    onSaved?.()
 
     // Show a toast notification based on the approval status
     if (newValue === true) {
@@ -41,6 +52,7 @@ export const ApproveDropdown = ({ value, taskLogId, onChange }) => {
   return (
     <div className="flex justify-center w-full">
       <select
+        aria-label="Approved"
         value={selectedApproval === null ? "" : selectedApproval} // The value of the dropdown is set to the local state, handle null as ""
         onChange={handleChange}
         className="border w-full rounded p-1 font-semibold border-2 border-primary focus:outline-primary focus:ring-2 focus:ring-secondary"
@@ -49,7 +61,6 @@ export const ApproveDropdown = ({ value, taskLogId, onChange }) => {
           padding: "0.25rem 0.75rem",
           borderRadius: "3px",
           appearance: "none",
-          marginTop: "0.5rem",
         }}
       >
         <option value="true">✅ Yes</option>

@@ -7,18 +7,22 @@ const GetInviteByCode = z.object({
   code: z.string().min(1),
 })
 
-export default resolver.pipe(resolver.zod(GetInviteByCode), async ({ code }) => {
-  // Look up the invite by its unique code
-  const invite = await db.invitation.findFirst({
-    where: { invitationCode: code },
-    select: {
-      id: true,
-      projectId: true,
-      email: true,
-      privilege: true,
-      roles: true,
-    },
-  })
+export default resolver.pipe(
+  resolver.zod(GetInviteByCode),
+  resolver.authorize(),
+  async ({ code }) => {
+    // Look up the invite by its unique code
+    const invite = await db.invitation.findFirst({
+      where: { invitationCode: code },
+      select: {
+        id: true,
+        projectId: true,
+        email: true,
+        privilege: true,
+        roles: true,
+      },
+    })
 
-  return invite
-})
+    return invite
+  }
+)

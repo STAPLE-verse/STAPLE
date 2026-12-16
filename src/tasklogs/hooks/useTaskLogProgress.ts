@@ -6,6 +6,7 @@ export default function useTaskLogProgress(projectMembers: ProjectMemberWithTask
   let notCompletedAssignmentsCount = 0
   let completedAssignmentsCount = 0
   let approvedAssignmentsCount = 0
+  let notApprovedAssignmentsCount = 0
 
   projectMembers.forEach((projectMember) => {
     const taskLogs = projectMember.taskLogAssignedTo
@@ -21,6 +22,8 @@ export default function useTaskLogProgress(projectMembers: ProjectMemberWithTask
 
       if (latestTaskLog!.approved === true) {
         approvedAssignmentsCount += 1
+      } else if (latestTaskLog!.approved === false) {
+        notApprovedAssignmentsCount += 1
       }
     } else {
       // If there are no status logs, assume the assignment is not completed
@@ -32,5 +35,6 @@ export default function useTaskLogProgress(projectMembers: ProjectMemberWithTask
     all: projectMembers.length,
     completed: completedAssignmentsCount,
     approved: approvedAssignmentsCount,
+    notApproved: notApprovedAssignmentsCount,
   }
 }

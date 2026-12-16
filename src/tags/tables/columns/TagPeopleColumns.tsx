@@ -79,6 +79,7 @@ export const TagPeopleColumns = [
     enableSorting: true,
     filterFn: nullableRangeFilter,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -89,6 +90,7 @@ export const TagPeopleColumns = [
     enableSorting: true,
     filterFn: nullableRangeFilter,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
@@ -102,6 +104,7 @@ export const TagPeopleColumns = [
     enableSorting: true,
     filterFn: nullableRangeFilter,
     meta: {
+      align: "center",
       filterVariant: "range",
     },
   }),
