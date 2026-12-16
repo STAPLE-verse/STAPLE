@@ -1,6 +1,4 @@
-import { useRouter } from "next/router"
 import { useMutation } from "@blitzjs/rpc"
-import { Routes } from "@blitzjs/next"
 import toast from "react-hot-toast"
 import leaveProject from "../mutations/leaveProject"
 
@@ -12,7 +10,6 @@ const LeaveProject = ({
   color?: string // so it differs from whatever it sits next to
 }) => {
   const [leaveProjectMutation, { isLoading }] = useMutation(leaveProject)
-  const router = useRouter()
 
   const handleLeave = async () => {
     const confirmed = window.confirm(
@@ -22,11 +19,14 @@ const LeaveProject = ({
 
     try {
       await leaveProjectMutation({ projectId })
-      await router.push(Routes.ProjectsPage())
-      toast.success("You have left the project")
     } catch (error: any) {
       toast.error("Could not leave the project: " + error.message)
+      return
     }
+
+    // A fresh page load, so nothing from the project stays in memory, and replacing this entry in
+    // the history so that Back doesn't return to a project that is no longer theirs
+    window.location.replace("/projects")
   }
 
   return (

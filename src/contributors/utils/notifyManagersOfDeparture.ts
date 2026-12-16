@@ -1,5 +1,4 @@
 import db from "db"
-import { Routes } from "@blitzjs/next"
 import sendNotification from "src/notifications/utils/sendNotification"
 
 // Call after the person has been removed, so that they are no longer among the managers, and so
@@ -26,6 +25,6 @@ export async function notifyManagersOfDeparture(projectId: number, userId: numbe
     recipients: managers.map((manager) => manager.userId),
     data: { memberName, projectName: project.name },
     projectId,
-    routeData: { path: Routes.ContributorsPage({ projectId }).href },
+    routeData: { path: `/projects/${projectId}/contributors` },
   })
 }
