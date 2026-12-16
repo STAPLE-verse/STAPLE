@@ -1,6 +1,7 @@
 import { eventBus } from "src/core/utils/eventBus"
 import { useEffect } from "react"
 import { useQuery } from "@blitzjs/rpc"
+import { useMemberPrivileges } from "src/projectprivileges/components/MemberPrivilegesContext"
 import getComments from "src/comments/queries/getComments"
 import CollapseCard from "src/core/components/CollapseCard"
 import Table from "src/core/components/Table"
@@ -19,6 +20,7 @@ const ProjectMemberTaskList = ({
   tableColumns,
   currentContributor,
 }: ProjectMemberTaskListProps) => {
+  const { privilege } = useMemberPrivileges()
   const [{ taskLogs }, { refetch: refetchTaskLogs }] = useQuery(getTaskLogs, {
     where: { assignedToId: projectMemberId },
     orderBy: { createdAt: "desc" },
@@ -52,6 +54,7 @@ const ProjectMemberTaskList = ({
   const processedData = processTaskLogHistory(
     typedTaskLogs,
     comments,
+    privilege!,
     refetchComments,
     currentContributor,
     () => refetchTaskLogs()
