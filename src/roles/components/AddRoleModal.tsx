@@ -5,68 +5,81 @@ import { Tooltip } from "react-tooltip"
 import { AddRoleForm } from "src/roles/components/AddRoleForm"
 import { RoleIdsFormSchema } from "src/roles/schemas"
 import { useMultiSelect } from "../../core/components/fields/MultiSelectContext"
-import { getCommonRoles } from "../utils/getCommonRoles"
 import { useAddRoleContributor } from "../hooks/useAddRoleContributor"
 import { useAddRoleTask } from "../hooks/useAddRoleTask"
+import { useAddRoleTeam } from "../hooks/useAddRoleTeam"
 
 export const AddRoleModal = ({ rows, projectId, refetch, type }) => {
-  // Handle modal state
-  const [openModal, setOpenModal] = useState(false)
-  const handleToggleModal = () => {
-    setOpenModal((prev) => {
-      if (prev) {
-        resetSelection() // Reset the checkboxes if the modal is being closed
-      }
-      return !prev
-    })
-  }
+  // Which change the modal is making; null when it is closed
+  const [action, setAction] = useState<"add" | "remove" | null>(null)
+  const remove = action === "remove"
 
-  // Filter the contributors based on selected IDs
   const { selectedIds, resetSelection } = useMultiSelect()
-  const selectedRows = rows.filter((row) => selectedIds.includes(row.id))
 
-  // Determine initial roles based on the selected contributors
-  const initialRoles = getCommonRoles(selectedRows)
-
-  const initialValues = {
-    rolesId: initialRoles.map((role) => role.id),
+  const closeModal = () => {
+    resetSelection() // Reset the checkboxes when the modal is closed
+    setAction(null)
   }
 
   // Handle form submission
-  const { handleAddRole: handleAddContributorRole } = useAddRoleContributor(refetch)
-  const { handleAddRole: handleAddTaskRole } = useAddRoleTask(refetch)
+  const { handleChangeRole: handleContributorRole } = useAddRoleContributor(refetch)
+  const { handleChangeRole: handleTaskRole } = useAddRoleTask(refetch)
+  const { handleChangeRole: handleTeamRole } = useAddRoleTeam(refetch)
 
   // Select the appropriate handler based on roleType
-  const handleAddRole = type === "contributor" ? handleAddContributorRole : handleAddTaskRole
+  const handleChangeRole = {
+    contributor: handleContributorRole,
+    task: handleTaskRole,
+    team: handleTeamRole,
+  }[type]
 
   const onSubmit = async (values) => {
-    const result = await handleAddRole(values, selectedIds)
-    if (result === true) {
-      handleToggleModal() // Close the modal
-    }
+    const result = await handleChangeRole(values, selectedIds, remove)
+    if (result !== true) return result // show the error on the form
+    closeModal()
   }
+
+  const disabled = rows.length < 1 || selectedIds.length < 1
 
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-primary flex items-center gap-2"
-        onClick={handleToggleModal}
-        disabled={rows.length < 1 || selectedIds.length < 1}
-      >
-        Add Role
-      </button>
-      <Modal open={openModal} size="w-7/8 max-w-xl">
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => setAction("remove")}
+          disabled={disabled}
+        >
+          Remove Roles
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setAction("add")}
+          disabled={disabled}
+        >
+          Add Roles{selectedIds.length > 0 && ` (${selectedIds.length} selected)`}
+        </button>
+      </div>
+      <Modal open={action !== null} size="w-7/8 max-w-xl">
         <div>
           <h1 className="flex justify-center items-center gap-2 mb-2 text-3xl">
-            Add Roles
+            {remove ? "Remove Roles" : "Add Roles"}
             <InformationCircleIcon
               className="h-6 w-6 stroke-2 text-info"
               data-tooltip-id="add-roles-tooltip"
             />
             <Tooltip
               id="add-roles-tooltip"
-              content="You can add roles to contributors or tasks. The name of the project manager who defined the role is listed to help you choose the most relevant ones."
+              content={
+                type === "team"
+                  ? `The roles you tick are ${
+                      remove ? "removed from" : "added to"
+                    } every current member of the selected teams.`
+                  : remove
+                  ? "The roles you tick are removed from everything you selected. Other roles are kept."
+                  : "The roles you tick are added to everything you selected. Existing roles are kept."
+              }
               className="z-[1099] ourtooltips"
             />
           </h1>
@@ -74,12 +87,12 @@ export const AddRoleModal = ({ rows, projectId, refetch, type }) => {
             <AddRoleForm
               projectId={projectId}
               schema={RoleIdsFormSchema}
-              submitText="Update Role"
+              submitText={remove ? "Remove Roles" : "Add Roles"}
               cancelText="Close"
               className="flex flex-col w-full"
               onSubmit={onSubmit}
-              initialValues={initialValues}
-              onCancel={handleToggleModal}
+              initialValues={{ rolesId: [] }}
+              onCancel={closeModal}
             />
           </div>
         </div>

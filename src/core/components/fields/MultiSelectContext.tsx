@@ -30,7 +30,11 @@ export const MultiSelectProvider = ({ children }: { children?: ReactNode }) => {
   // Handle bulk selection (select/deselect all)
   const handleBulkSelection = (selectedIds: number[], isSelectAll: boolean) => {
     setIsGlobalSelection(false)
-    setSelectedIds((prev) => (isSelectAll ? [...new Set([...prev, ...selectedIds])] : []))
+    setSelectedIds((prev) =>
+      isSelectAll
+        ? [...new Set([...prev, ...selectedIds])]
+        : prev.filter((id) => !selectedIds.includes(id))
+    )
   }
 
   // Add resetSelection to clear all selected IDs

@@ -3,43 +3,21 @@ import db from "db"
 import { UpdateProjectMemberRoleSchema } from "../schemas"
 
 import { requireManagerOf } from "src/projectprivileges/utils/requireAccess"
-async function updateProjectMember(id, rolesId, disconnect) {
-  let r
-  await db.$transaction(async (prisma) => {
-    if (disconnect) {
-      const c = await db.projectMember.update({
-        where: { id: id },
-        data: {
-          roles: {
-            set: [],
-          },
-        },
-      })
-    }
-
-    r = db.projectMember.update({
-      where: { id: id },
-      data: {
-        roles: {
-          connect: rolesId?.map((c) => ({ id: c })) || [],
-        },
-      },
-    })
-  })
-  return r
-}
-
 export default resolver.pipe(
   resolver.zod(UpdateProjectMemberRoleSchema),
   resolver.authorize(),
-  async ({ projectMembersId, rolesId = [], disconnect, ...data }, ctx) => {
+  async ({ projectMembersId, rolesId, disconnect }, ctx) => {
     await requireManagerOf(ctx, "projectMember", projectMembersId)
-    let c = null
-    projectMembersId.forEach(async (id) => {
-      c = await updateProjectMember(id, rolesId, disconnect)
-    })
+    const roles = rolesId?.map((id) => ({ id })) ?? []
 
-    // return task
-    return c
+    // One transaction, awaited: every member is saved before the page reloads, or none are
+    await db.$transaction(
+      projectMembersId.map((id) =>
+        db.projectMember.update({
+          where: { id },
+          data: { roles: disconnect ? { disconnect: roles } : { connect: roles } },
+        })
+      )
+    )
   }
 )

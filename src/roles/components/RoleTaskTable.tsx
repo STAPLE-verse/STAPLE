@@ -6,10 +6,11 @@ export const RoleTaskTable = ({ tasks }) => {
     name: task.name,
     description: task.description || "",
     id: task.id,
+    projectId: task.projectId,
     rolesNames: task.roles ? task.roles.map((role) => role.name).join(", ") : "",
   }))
 
-  const columns = useRoleTaskTableColumns(processedData)
+  const columns = useRoleTaskTableColumns()
 
-  return <Table columns={columns} data={processedData} addPagination={true} />
+  return <Table columns={columns} data={processedData} addPagination={true} initialPageSize={20} />
 }

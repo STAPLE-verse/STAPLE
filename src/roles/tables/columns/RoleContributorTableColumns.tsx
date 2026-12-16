@@ -1,5 +1,7 @@
 import React, { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
+import Link from "next/link"
+import { Routes } from "@blitzjs/next"
 import { MultiSelectCheckbox } from "src/core/components/fields/MultiSelectCheckbox"
 import { SelectAllCheckbox } from "src/core/components/fields/SelectAllCheckbox"
 import { Tooltip } from "react-tooltip"
@@ -10,19 +12,28 @@ export type ContributorRoleData = {
   lastname: string
   roleNames: string
   id: number
+  projectId: number
 }
 
 const columnHelper = createColumnHelper<ContributorRoleData>()
 
 // ColumnDefs
-export const useRoleContributorTableColumns = (data: ContributorRoleData[]) => {
-  const allIds = useMemo(() => data.map((item) => item.id), [data])
-
+export const useRoleContributorTableColumns = () => {
   return useMemo(
     () => [
       columnHelper.accessor("username", {
         id: "username",
-        cell: (info) => <span>{info.getValue()}</span>,
+        cell: (info) => (
+          <Link
+            className="btn btn-outline btn-primary btn-sm h-auto py-1 normal-case"
+            href={Routes.ShowContributorPage({
+              projectId: info.row.original.projectId,
+              contributorId: info.row.original.id,
+            })}
+          >
+            {info.getValue()}
+          </Link>
+        ),
         header: "Username",
       }),
 
@@ -47,15 +58,17 @@ export const useRoleContributorTableColumns = (data: ContributorRoleData[]) => {
         enableColumnFilter: false,
         enableSorting: false,
         cell: (info) => <MultiSelectCheckbox id={info.getValue()} />,
-        header: () => (
+        header: ({ table }) => (
           <div
             className="flex items-center table-header-tooltip"
             data-tooltip-id="role-contributor-select-all"
           >
-            <SelectAllCheckbox allIds={allIds} />
+            <SelectAllCheckbox
+              allIds={table.getFilteredRowModel().rows.map((row) => row.original.id)}
+            />
             <Tooltip
               id="role-contributor-select-all"
-              content="This button selects all rows, even those filtered out."
+              content="This button selects the rows matching your search, on every page."
               className="z-[1099] ourtooltips"
             />
           </div>
@@ -63,6 +76,6 @@ export const useRoleContributorTableColumns = (data: ContributorRoleData[]) => {
         meta: { align: "center" },
       }),
     ],
-    [allIds]
+    []
   )
 }
