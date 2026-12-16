@@ -1,4 +1,6 @@
 import { resolver } from "@blitzjs/rpc"
+import { limitQuery } from "src/projectprivileges/utils/limitQuery"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 
 import { getProjectAccess } from "src/projectprivileges/utils/getProjectAccess"
@@ -9,6 +11,7 @@ interface GetInvitationInput
 export default resolver.pipe(
   resolver.authorize(),
   async ({ where, orderBy, include }: GetInvitationInput, ctx) => {
+    limitQuery({ where, orderBy, include }, queryShapes.invites)
     const userId = ctx.session.userId as number
     const access = await getProjectAccess(userId)
     const me = await db.user.findUnique({ where: { id: userId }, select: { email: true } })

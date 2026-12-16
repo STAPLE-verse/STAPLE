@@ -1,5 +1,7 @@
 import { paginate, Ctx } from "blitz"
 import { resolver } from "@blitzjs/rpc"
+import { limitQuery } from "src/projectprivileges/utils/limitQuery"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 
 interface GetNotificationsInput
@@ -11,6 +13,7 @@ interface GetNotificationsInput
 export default resolver.pipe(
   resolver.authorize(),
   async ({ where, orderBy, include, skip = 0, take }: GetNotificationsInput, ctx: Ctx) => {
+    limitQuery({ where, orderBy, include }, queryShapes.notifications)
     // The caller's own `where` is treated as an additional filter (search
     // terms, project name, read status, etc.), never as the source of
     // ownership scoping — a client calling this RPC directly (bypassing the

@@ -1,4 +1,6 @@
 import { resolver } from "@blitzjs/rpc"
+import { limitQuery } from "src/projectprivileges/utils/limitQuery"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 
 import { getProjectAccess } from "src/projectprivileges/utils/getProjectAccess"
@@ -10,6 +12,9 @@ interface GetTagsInput {
 }
 
 export default resolver.pipe(resolver.authorize(), async ({ source, where }: GetTagsInput, ctx) => {
+  for (const shape of [queryShapes.tagTasks, queryShapes.tagMilestones, queryShapes.tagMembers]) {
+    limitQuery({ where }, shape)
+  }
   const access = await getProjectAccess(ctx.session.userId as number)
   const inMyProjects = { projectId: { in: access.memberProjectIds } }
   const results: any[] = []

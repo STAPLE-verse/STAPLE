@@ -1,4 +1,6 @@
 import { resolver } from "@blitzjs/rpc"
+import { limitQuery } from "src/projectprivileges/utils/limitQuery"
+import { queryShapes } from "src/projectprivileges/utils/queryShapes"
 import db, { Prisma } from "db"
 import { ProjectMemberWithUsers } from "src/core/types"
 import { anonymizeNestedUsers } from "src/core/utils/anonymizeNestedUsers"
@@ -28,6 +30,7 @@ export default resolver.pipe(
     ctx
   ) => {
     await requireProjectMember(ctx, projectId)
+    limitQuery({ orderBy }, queryShapes.contributors)
     const baseWhere: Prisma.ProjectMemberWhereInput = {
       projectId,
       deleted,
