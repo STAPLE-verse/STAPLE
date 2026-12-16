@@ -208,9 +208,11 @@ export const TaskLogProjectMemberColumns: ColumnDef<ProcessedTaskLog>[] = [
       const taskLog = info.getValue()
       return schema ? (
         <TaskLogSchemaModal taskLog={taskLog} refetchTaskData={refetchTaskData} />
-      ) : null
+      ) : (
+        <span className="opacity-60">No form</span>
+      )
     },
-    header: "Responses",
+    header: "Form Responses",
     enableColumnFilter: false,
     meta: { align: "center" },
   }),

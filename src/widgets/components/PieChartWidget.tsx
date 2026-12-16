@@ -47,6 +47,8 @@ export const PieChartWidget: React.FC<PieChartWidgetProps> = ({
               onMouseOver={handleMouseOver}
               onMouseOut={handleMouseOut}
               segmentsStyle={(index) => ({
+                // set as a style because theme variables don't work in SVG attributes everywhere
+                stroke: data[index]!.color,
                 transition: "opacity 300ms",
                 opacity: hoveredSegment === null || hoveredSegment === index ? 1 : 0.5,
               })}
